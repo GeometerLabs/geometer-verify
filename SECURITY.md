@@ -12,14 +12,16 @@ We will acknowledge a report as soon as we can, tell you whether we consider it 
 
 ## What counts
 
-In scope for this repository:
+In scope for Geometer Agents (the `agents/` folder):
 
 - A pack, anchor, key log or assessment that `geo-verify` reports as verified, signed or current when it has been changed, forged or revoked.
 - A crash, hang or unbounded memory use on a crafted input.
 - A difference between the Rust, TypeScript and Python codecs on the same input that would let one reader accept what another refuses.
 - A mistake in the signature suites (`geo-ed25519/1`, `geo-ml-dsa-65/1`) or their profiles that weakens what they are documented to give.
 
-Out of scope here: the closed Geometer product (report that through the channel in its own documentation), the dependencies themselves (report those upstream, and tell us if the verifier is affected), and the limits written in the README. The verifier checks integrity relative to anchors and keys you supply; it does not show that a record is true or complete or who the issuer is, so "the verifier did not detect a lie in a correctly signed record" is not a vulnerability.
+Out of scope here: the closed Geometer product (report that through the channel in its own documentation), the dependencies themselves (report those upstream, and tell us if the verifier is affected), and the limits written in the README of the product's folder. The verifier checks integrity relative to anchors and keys you supply; it does not show that a record is true or complete or who the issuer is, so "the verifier did not detect a lie in a correctly signed record" is not a vulnerability.
+
+Other products in this repository (see the Products table in the README) describe what is in scope for them in their own folder; the reporting channel is the same.
 
 ## Test keys
 

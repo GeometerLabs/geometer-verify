@@ -56,6 +56,11 @@ fn main() {
             },
             "--json" => json = true,
             "-h" | "--help" => usage(""),
+            // The same version string every Geometer binary prints (`<name> <version>`), from this crate's own manifest.
+            "-V" | "--version" => {
+                println!("geo-verify {}", env!("CARGO_PKG_VERSION"));
+                std::process::exit(0);
+            }
             s if s.starts_with('-') => usage(&format!("unknown option {s}")),
             s if pack.is_none() => pack = Some(s.to_string()),
             _ => usage("only one pack file"),
