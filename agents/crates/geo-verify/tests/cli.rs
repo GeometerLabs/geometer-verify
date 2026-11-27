@@ -50,6 +50,13 @@ fn p(name: &str) -> String {
 
 // ------------------------------------------------------------ packs
 
+/// `geo-verify --version` prints `geo-verify <version>` and exits 0, like the other binaries; the release checks read it.
+#[test]
+fn the_version_flag_prints_the_name_and_version_and_exits_zero() {
+    let (code, out, err) = geo_verify(&["--version"]);
+    assert_eq!((code, out.as_str()), (0, concat!("geo-verify ", env!("CARGO_PKG_VERSION"), "\n")), "{err}");
+}
+
 #[test]
 fn a_pack_verifies_as_recorded_without_the_flag() {
     let (code, out, err) = geo_verify(&[&p("pack.json"), "--anchor", &p("anchor-classical.json")]);
