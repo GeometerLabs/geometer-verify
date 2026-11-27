@@ -1,0 +1,764 @@
+{
+  "format": "geometer.trust.test-vectors",
+  "suite": "vault/record-v1",
+  "source": {
+    "kind": "computed",
+    "by": "vectors/reference/ref.mjs",
+    "from": "ADR 0003 and ADR 0004 (accepted 27 Nov 2026)",
+    "runtime": "node v26.10.0"
+  },
+  "notes": [
+    "Largest stored value: 699149 characters; smallest: 99.",
+    "rules: cases described by construction, not stored (too large or not expressible in JSON)."
+  ],
+  "cases": [
+    {
+      "name": "text",
+      "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "body"
+      },
+      "type": "text",
+      "salt_hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf",
+      "plaintext": "Hello, Vault.",
+      "expect": {
+        "kid_hex": "c1bf582d660973667a30b4648358f516",
+        "rr_hex": "ad49457116757a7accababafbe9b4b6e65805a5530999566e5550eb9a4cfbf7d",
+        "ctx_hex": "000000086d792d6e6f74657300000008757365722d313233000000056e6f746573000000066e6f74652d3100000004626f6479",
+        "info_hex": "67656f6d657465722d7472757374207661756c74207631207265636f7264000101c1bf582d660973667a30b4648358f516a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf000000086d792d6e6f74657300000008757365722d313233000000056e6f746573000000066e6f74652d3100000004626f6479",
+        "okm_hex": "6f8eca6c42f932d526038c996ccf1fbce621e266619a431b12cafbbb3c2444d10c5ea8e4071b32ab0e7eebb7bb68f50b",
+        "key_hex": "6f8eca6c42f932d526038c996ccf1fbce621e266619a431b12cafbbb3c2444d1",
+        "nonce_hex": "0c5ea8e4071b32ab0e7eebb7",
+        "check_hex": "bb68f50b",
+        "header_hex": "0101c1bf582d660973667a30b4648358f516a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfbb68f50b",
+        "aad_hex": "0101c1bf582d660973667a30b4648358f516a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfbb68f50b000000086d792d6e6f74657300000008757365722d313233000000056e6f746573000000066e6f74652d3100000004626f6479",
+        "sealed_hex": "29ea034241bb1959b48ccad84f8f530e39ae1ed3bc8ab0e6b0cdcdebbd",
+        "stored": "gtv1.AQHBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr-7aPULKeoDQkG7GVm0jMrYT49TDjmuHtO8irDmsM3N670"
+      }
+    },
+    {
+      "name": "json; id given as the string \"42\", the number 42 and the bigint 42n must all give this",
+      "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "42",
+        "field": "meta"
+      },
+      "id_equivalents": [
+        "42",
+        42,
+        "42n (bigint)"
+      ],
+      "type": "json",
+      "salt_hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf",
+      "json_text": "{\"done\":false,\"tags\":[\"home\"]}",
+      "expect": {
+        "stored": "gtv1.AQLBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr_XFvv8A8HT2_zSYPKkm3q4yhoH_DxjxcCHTPLntzFagAb6Sg4vey1hbEhQXITmvBCgsQ"
+      }
+    },
+    {
+      "name": "empty text (the shortest stored value, 99 characters)",
+      "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "title"
+      },
+      "type": "text",
+      "salt_hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf",
+      "plaintext": "",
+      "expect": {
+        "stored": "gtv1.AQHBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8QoVtABS3EbVuopL1UcKxqszTXLQ",
+        "length": 99
+      }
+    },
+    {
+      "name": "id -0 is canonicalised to \"0\" (exact rule 8)",
+      "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "0",
+        "field": "body"
+      },
+      "id_equivalents": [
+        "0",
+        0,
+        "-0 (the number)"
+      ],
+      "type": "text",
+      "salt_hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf",
+      "plaintext": "minus zero is zero",
+      "expect": {
+        "stored": "gtv1.AQHBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr9MnbRfprKdxHXXMpWWeNwSvOV3aRLHEAxi5J0pinZcQ8FSTgi8ew"
+      }
+    },
+    {
+      "name": "value under a previous key opens and needsReencrypt is true",
+      "master_hex": "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "body"
+      },
+      "type": "text",
+      "salt_hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf",
+      "plaintext": "Written under the previous key.",
+      "expect": {
+        "stored": "gtv1.AQEIFNlk1VhCtyHhC5Gqz-KHoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr_oM2_Vuke1-UUMtaDz88odcbgkMqtyKr7T1nkVOtq54EJN1kEMrHbLI_Z_dpr8b1-eWKk",
+        "kid_hex": "0814d964d55842b721e10b91aacfe287",
+        "needs_reencrypt_with_keys": {
+          "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+          "previous_hex": [
+            "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+          ],
+          "retired_kids_hex": []
+        }
+      }
+    }
+  ],
+  "refused": [
+    {
+      "name": "not a Vault value",
+      "stored": "hello",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/not-encrypted"
+    },
+    {
+      "name": "upper-case prefix is not a Vault value (exact rule 1)",
+      "stored": "GTV1.AQHBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr-7aPULKeoDQkG7GVm0jMrYT49TDjmuHtO8irDmsM3N670",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/not-encrypted"
+    },
+    {
+      "name": "newer version",
+      "stored": "gtv2.AQHBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr-7aPULKeoDQkG7GVm0jMrYT49TDjmuHtO8irDmsM3N670",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/unknown-version"
+    },
+    {
+      "name": "version with a leading zero (exact rule 1)",
+      "stored": "gtv01.AQHBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr-7aPULKeoDQkG7GVm0jMrYT49TDjmuHtO8irDmsM3N670",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/changed-data"
+    },
+    {
+      "name": "version zero (exact rule 1)",
+      "stored": "gtv0.AQHBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr-7aPULKeoDQkG7GVm0jMrYT49TDjmuHtO8irDmsM3N670",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/changed-data"
+    },
+    {
+      "name": "no dot after the version (exact rule 1)",
+      "stored": "gtv1AQHBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr-7aPULKeoDQkG7GVm0jMrYT49TDjmuHtO8irDmsM3N670",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/changed-data"
+    },
+    {
+      "name": "letters after gtv (exact rule 1)",
+      "stored": "gtvfoo.AQHBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr-7aPULKeoDQkG7GVm0jMrYT49TDjmuHtO8irDmsM3N670",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/changed-data"
+    },
+    {
+      "name": "too short (98 characters)",
+      "stored": "gtv1.AQHBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr-7aPULKeoDQkG7GVm0jMrYT49TD",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/changed-data"
+    },
+    {
+      "name": "padding added",
+      "stored": "gtv1.AQHBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr-7aPULKeoDQkG7GVm0jMrYT49TDjmuHtO8irDmsM3N670=",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/changed-data"
+    },
+    {
+      "name": "standard base64 alphabet",
+      "stored": "gtv1.AQHBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr+7aPULKeoDQkG7GVm0jMrYT49TDjmuHtO8irDmsM3N670",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/changed-data"
+    },
+    {
+      "name": "a space inside",
+      "stored": "gtv1.AQHBv1gtZglzZnowtGSDWPUWoKGio6Slpqe oqaqrrK2ur7CxsrO0tba3uLm6u7y9vr-7aPULKeoDQkG7GVm0jMrYT49TDjmuHtO8irDmsM3N670",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/changed-data"
+    },
+    {
+      "name": "non-zero unused bits in the last character (exact rule 7)",
+      "stored": "gtv1.AQHBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr-7aPULKeoDQkG7GVm0jMrYT49TDjmuHtO8irDmsM3N671",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/changed-data"
+    },
+    {
+      "name": "version byte 0x02",
+      "stored": "gtv1.AgHBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr-7aPULKeoDQkG7GVm0jMrYT49TDjmuHtO8irDmsM3N670",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/changed-data"
+    },
+    {
+      "name": "type byte 0x03",
+      "stored": "gtv1.AQPBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr-7aPULKeoDQkG7GVm0jMrYT49TDjmuHtO8irDmsM3N670",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/changed-data"
+    },
+    {
+      "name": "JSON value read with decrypt",
+      "stored": "gtv1.AQLBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr_XFvv8A8HT2_zSYPKkm3q4yhoH_DxjxcCHTPLntzFagAb6Sg4vey1hbEhQXITmvBCgsQ",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "42",
+        "field": "meta"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/wrong-type"
+    },
+    {
+      "name": "text value read with decryptJSON",
+      "stored": "gtv1.AQHBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr-7aPULKeoDQkG7GVm0jMrYT49TDjmuHtO8irDmsM3N670",
+      "method": "decryptJSON",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/wrong-type"
+    },
+    {
+      "name": "unknown key id",
+      "stored": "gtv1.AQHBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr-7aPULKeoDQkG7GVm0jMrYT49TDjmuHtO8irDmsM3N670",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100",
+        "previous_hex": [],
+        "retired_kids_hex": []
+      },
+      "error": "vault/wrong-key"
+    },
+    {
+      "name": "retired key id (review F5)",
+      "stored": "gtv1.AQEIFNlk1VhCtyHhC5Gqz-KHoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr_oM2_Vuke1-UUMtaDz88odcbgkMqtyKr7T1nkVOtq54EJN1kEMrHbLI_Z_dpr8b1-eWKk",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [],
+        "retired_kids_hex": [
+          "0814d964d55842b721e10b91aacfe287"
+        ]
+      },
+      "error": "vault/retired-key"
+    },
+    {
+      "name": "another table (review F1)",
+      "stored": "gtv1.AQHBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr-7aPULKeoDQkG7GVm0jMrYT49TDjmuHtO8irDmsM3N670",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "drafts",
+        "id": "note-1",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/wrong-context",
+      "check_for_drafts_hex": "a2602026"
+    },
+    {
+      "name": "another field",
+      "stored": "gtv1.AQHBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr-7aPULKeoDQkG7GVm0jMrYT49TDjmuHtO8irDmsM3N670",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "title"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/wrong-context"
+    },
+    {
+      "name": "another id",
+      "stored": "gtv1.AQHBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr-7aPULKeoDQkG7GVm0jMrYT49TDjmuHtO8irDmsM3N670",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-2",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/wrong-context"
+    },
+    {
+      "name": "id differs only in case (exact rule 8)",
+      "stored": "gtv1.AQHBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr-7aPULKeoDQkG7GVm0jMrYT49TDjmuHtO8irDmsM3N670",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "Note-1",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/wrong-context"
+    },
+    {
+      "name": "another user",
+      "stored": "gtv1.AQHBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr-7aPULKeoDQkG7GVm0jMrYT49TDjmuHtO8irDmsM3N670",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-124",
+        "table": "notes",
+        "id": "note-1",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/wrong-context"
+    },
+    {
+      "name": "another app",
+      "stored": "gtv1.AQHBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr-7aPULKeoDQkG7GVm0jMrYT49TDjmuHtO8irDmsM3N670",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes-2",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/wrong-context"
+    },
+    {
+      "name": "changed ciphertext byte",
+      "stored": "gtv1.AQHBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr-7aPULKOoDQkG7GVm0jMrYT49TDjmuHtO8irDmsM3N670",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/changed-data"
+    },
+    {
+      "name": "changed tag byte",
+      "stored": "gtv1.AQHBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr-7aPULKeoDQkG7GVm0jMrYT49TDjmuHtO8irDmsM3N67w",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/changed-data"
+    },
+    {
+      "name": "changed salt byte (the check is derived from the salt)",
+      "stored": "gtv1.AQHBv1gtZglzZnowtGSDWPUWoaGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr-7aPULKeoDQkG7GVm0jMrYT49TDjmuHtO8irDmsM3N670",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/wrong-context"
+    },
+    {
+      "name": "changed check byte",
+      "stored": "gtv1.AQHBv1gtZglzZnowtGSDWPUWoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr-6aPULKeoDQkG7GVm0jMrYT49TDjmuHtO8irDmsM3N670",
+      "method": "decrypt",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "id": "note-1",
+        "field": "body"
+      },
+      "keys": {
+        "current_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "previous_hex": [
+          "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+        ],
+        "retired_kids_hex": []
+      },
+      "error": "vault/wrong-context"
+    }
+  ],
+  "rules": [
+    {
+      "name": "too long",
+      "generate": "gtv1. followed by 699,145 characters of A (total 699,150)",
+      "method": "decrypt",
+      "error": "vault/changed-data"
+    },
+    {
+      "name": "lone surrogate in field",
+      "encrypt": {
+        "field": "a string of one UTF-16 code unit, 0xD800 (not the six characters \\uD800)"
+      },
+      "error": "vault/bad-input"
+    },
+    {
+      "name": "empty table",
+      "encrypt": {
+        "table": ""
+      },
+      "error": "vault/bad-input"
+    },
+    {
+      "name": "table of 513 bytes",
+      "encrypt": {
+        "table": "xxx … (513 bytes)"
+      },
+      "error": "vault/bad-input"
+    },
+    {
+      "name": "id 1.5",
+      "encrypt": {
+        "id": 1.5
+      },
+      "error": "vault/bad-input"
+    },
+    {
+      "name": "id NaN",
+      "encrypt": {
+        "id": "NaN (the number)"
+      },
+      "error": "vault/bad-input"
+    },
+    {
+      "name": "id 2**53 (not a safe integer)",
+      "encrypt": {
+        "id": "9007199254740992 (the number)"
+      },
+      "error": "vault/bad-input"
+    },
+    {
+      "name": "encryptJSON with a bigint inside (exact rule 5)",
+      "encryptJSON": "{ n: 1n }",
+      "error": "vault/bad-input"
+    },
+    {
+      "name": "encryptJSON with a cycle (exact rule 5)",
+      "encryptJSON": "const a = {}; a.a = a",
+      "error": "vault/bad-input"
+    },
+    {
+      "name": "encryptJSON(undefined)",
+      "encryptJSON": "undefined",
+      "error": "vault/bad-input"
+    },
+    {
+      "name": "plaintext of 524,289 bytes",
+      "encrypt": {
+        "plaintext": "524,289 bytes"
+      },
+      "error": "vault/too-large"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+# trust-gateway-usage-log.service: copies the gateway's usage lines to the serial console, where the cloud's
+# "serial port logging" picks them up. Only lines whose event is chat, refused or decision pass: they hold a key
+# label, a model name, token counts, a status code and signed fingerprints, never a prompt, an answer or a key
+# (gateway/README.md, "Logs"). Everything else the gateway or any other service prints stays in RAM and is never sent.
+# This replaces a log-shipping agent: no service account, no extra software, no outbound connection.
+[Unit]
+Description=Forward the gateway's usage lines to the serial console
+After=trust-gateway.service
+BindsTo=trust-gateway.service
+
+[Service]
+Type=simple
+# -n 0: only lines from now on. ttyS0 is write-only for us; the console accepts no login (getty is masked).
+ExecStart=/bin/sh -c 'journalctl --unit=trust-gateway.service --follow --lines=0 --output=cat | grep --line-buffered -E "\\"event\\":\\"(chat|refused|decision)\\"" > /dev/ttyS0'
+Restart=always
+RestartSec=2
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/dev/ttyS0
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,43 @@
+# gateway.base.toml: the gateway's configuration in the sealed image. build.sh appends keys.toml (API-key
+# SHA-256 hashes, nothing secret) and writes the result to /etc/trust-gateway/gateway.toml. Every key here is
+# one of gateway/README.md's "Configuration" table (the binary refuses unknown keys).
+# This file is part of the root file system, so it is part of what the measurement covers: changing a limit
+# means a new release and a new measurement.
+
+[server]
+# The gateway terminates TLS itself and binds 443, so the certificate's key is bound into the hardware report
+# (tls.mode below) and a browser can pin the connection to the attested machine.
+listen = "0.0.0.0:443"
+
+[tls]
+# `self-signed`: TLS ends inside the machine; REPORT_DATA holds the hash of that key. (A load balancer would force
+# `external` and lose this binding: that is why Terraform exposes the machine directly. See deploy/README.md.)
+mode = "self-signed"
+
+[tsm]
+provider = "configfs"
+root = "/sys/kernel/config/tsm/report"
+
+[upstream]
+# llama-server on loopback; the unit starts it first. The gateway refuses any non-loopback address.
+url = "http://127.0.0.1:8000/v1"
+
+[limits]
+max_request_bytes = 8388608
+max_response_bytes = 33554432
+# The CPU model answers a few tokens a second per call; more than this at once only builds a queue.
+max_concurrent = 8
+
+[meter]
+# On a tmpfs /var: counters survive a service restart but not a reboot (see README.md, "Known limits").
+state_dir = "/var/lib/trust-gateway"
+request_stream_usage = true
+
+[[meter.models]]
+name = "qwen3-4b-q4_k_m"
+input_micro_usd_per_mtok = 0
+output_micro_usd_per_mtok = 0
+
+[policy]
+# The Guard process is Deferred D6; until it exists every call is allowed (the gateway still signs decision records).
+kind = "allow-all"

@@ -1,0 +1,4 @@
+# build output of the checker and the gateway (each is its own Cargo workspace under this folder)
+target/
+node_modules/
+.DS_Store

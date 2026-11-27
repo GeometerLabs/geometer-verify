@@ -1,0 +1,77 @@
+[package]
+name = "trust-verify-core"
+description = "Offline hardware-evidence checker for Geometer Trust (AMD SEV-SNP, Tinfoil): bytes in, structured result out"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# No filesystem, network or clock: every input is a parameter. Pure Rust only,
+# so the same crate builds for the CLI and for wasm32-unknown-unknown.
+[dependencies]
+sha2.workspace = true
+rsa.workspace = true
+p384.workspace = true
+p256.workspace = true
+base64.workspace = true
+miniz_oxide.workspace = true
+hex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# Only the receipts check reads the public pack format, so these two come and go with the feature.
+geo-contracts = { workspace = true, optional = true }
+geo-verify = { workspace = true, optional = true }
+# Only the Vault reader (feature `vault`) uses these.
+aes-gcm = { workspace = true, optional = true }
+hkdf = { workspace = true, optional = true }
+hmac = { workspace = true, optional = true }
+argon2 = { workspace = true, optional = true }
+unicode-normalization = { workspace = true, optional = true }
+unicode-properties = { workspace = true, optional = true }
+# Only the Intel TDX checker (feature `tdx`) uses this.
+dcap-qvl = { workspace = true, optional = true }
+
+# `receipts` (default on) is the receipt-file check. It is the only code that links the vendored
+# geo-verify (ed25519, ML-DSA), which about 1.7x'd the browser module. The SDK embeds the module for
+# the evidence check only (TypeScript reads receipts itself), so it builds with --no-default-features;
+# the CLI and the workspace tests keep the default. A future browser receipt viewer uses the full build.
+#
+# `vault` (default on) is the second, independent reader of the Vault formats (ADR 0003 and 0004; Deferred D64):
+# the `gtv1.` record, the key file, search keys and the device-note rule. The CLI's `vault-vectors` command and
+# tests/vault_vectors.rs use it. The SDK's WebAssembly build leaves it out (it never opens a Vault in Rust),
+# so the shipped module and `scripts/build-checker-wasm.mjs --check` are unchanged. It reads the key file with the
+# vendored geo-contracts canonical codec, so it shares `dep:geo-contracts` with `receipts` but not geo-verify.
+#
+# `tdx` (default on) is the Intel TDX evidence checker for Phala and NEAR AI (ADR 0012; Deferred D20): `dcap-qvl` with its
+# pure-RustCrypto backend. The CLI turns it on. Whether the SDK's WebAssembly build keeps it is decided by module size
+# (scripts/build-checker-wasm.mjs builds with --no-default-features; see ADR 0012 for the measured numbers).
+[features]
+default = ["receipts", "vault", "tdx"]
+tdx = ["dep:dcap-qvl"]
+receipts = ["dep:geo-contracts", "dep:geo-verify"]
+vault = ["dep:geo-contracts", "dep:aes-gcm", "dep:hkdf", "dep:hmac", "dep:argon2", "dep:unicode-normalization", "dep:unicode-properties"]
+# TEST ONLY. Adds a throwaway AMD-shaped root (gateway/testpki) so the Geometer gateway's fake evidence can
+# be checked on a machine with no SEV-SNP hardware. It is not in `default`, no other crate here turns it on,
+# and only gateway's `fake-tsm` feature (itself debug-only) does. tests/test_roots_off.rs asserts all of that.
+test-roots = []
+
+# The receipts tests need the feature; without it they are skipped rather than failing to compile.
+[[test]]
+name = "receipts"
+required-features = ["receipts"]
+
+[[test]]
+name = "vault_vectors"
+required-features = ["vault"]
+
+[dev-dependencies]
+# Used by tests/geometer.rs to build a fake signed report independently of the gateway (two implementations of the layout).
+p384.workspace = true
+sha2.workspace = true
+base64.workspace = true
+serde_json.workspace = true
+
+[[test]]
+name = "tdx"
+required-features = ["tdx"]

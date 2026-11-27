@@ -1,0 +1,14 @@
+Geometer Trust: the open evidence checker and sealed gateway (trust/)
+Copyright 2026 Naval Tharun
+
+This folder is licensed under the Apache License, Version 2.0: see the LICENSE file at the root of this
+repository. The repository-wide NOTICE at the root applies to the whole repository.
+
+Third-party software that this folder's programs build against, with each crate's licence, is listed in:
+
+  trust/verifier/NOTICE   the evidence checker (trust-verify, trust-verify-wasm), including the data it embeds
+                          (AMD's root certificates, the Sigstore trusted root, Intel's SGX root certificate) and the
+                          BSD 3-Clause notice it must reproduce
+  trust/gateway/NOTICE    the sealed gateway (trust-gateway)
+
+The checker also builds against geo-contracts and geo-verify from agents/crates/ of this repository (Apache-2.0).

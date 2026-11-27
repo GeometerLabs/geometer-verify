@@ -1,0 +1,11 @@
+# keys.toml: the API keys the gateway accepts, as SHA-256 hashes (never the keys themselves). build.sh appends
+# this file to gateway.base.toml. It is part of the image, so adding a customer means a new release and a new
+# measurement. (A hash of a long random key cannot be turned back into the key.)
+#
+# Make one:   key=$(openssl rand -hex 32); printf %s "$key" | shasum -a 256     (give the customer $key, paste the hash)
+#
+# [[keys]]
+# id = "pilot-1"                       # label for logs and usage lines
+# sha256 = "<64 hex characters>"
+# monthly_token_cap = 5000000          # optional
+# monthly_cap_micro_usd = 0            # optional (1 USD = 1000000)

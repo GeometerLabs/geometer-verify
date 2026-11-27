@@ -1,0 +1,62 @@
+# CI of the Geometer Trust product (folder trust/). Each product has its own workflows named <product>-*.yml;
+# every job here runs inside trust/ and only when something under trust/ or the open pack-format crates it reuses
+# (agents/crates/) or this file changes. Written in the private Trust repository and exported by scripts/export-public.mjs.
+name: trust-verify
+
+on:
+  push:
+    branches: [main]
+    paths: ["trust/**", "agents/crates/**", ".github/workflows/trust-verify.yml"]
+  pull_request:
+    paths: ["trust/**", "agents/crates/**", ".github/workflows/trust-verify.yml"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  verifier:
+    name: checker (trust/verifier)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: trust/verifier
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the pinned toolchain
+        run: |
+          channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$channel" --profile minimal --target wasm32-unknown-unknown
+          rustup default "$channel"
+          rustc --version
+      - name: Test
+        run: cargo test --locked --workspace
+      - name: The WebAssembly module builds
+        run: cargo build --locked --release --target wasm32-unknown-unknown -p trust-verify-wasm --no-default-features
+
+  gateway:
+    name: gateway (trust/gateway)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: trust/gateway
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the pinned toolchain
+        run: |
+          channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$channel" --profile minimal
+          rustup default "$channel"
+          rustc --version
+      - name: Test
+        run: cargo test --locked
+      - name: Test with the fake hardware module (end-to-end)
+        run: cargo test --locked --features fake-tsm
+      - name: The fake hardware module cannot be built into a release
+        run: |
+          if cargo build --locked --release --features fake-tsm; then echo "fake-tsm compiled in a release build"; exit 1; fi
+      - name: The release build works
+        run: cargo build --locked --release

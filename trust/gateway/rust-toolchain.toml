@@ -1,0 +1,5 @@
+# Same pinned toolchain as verifier/ and geometer-verify. No extra targets: the gateway runs on Linux x86_64 in the
+# measured VM image (a later stream builds it); on a developer Mac it runs only with the `fake-tsm` feature.
+[toolchain]
+channel = "1.96.1"
+components = ["rustfmt", "clippy"]

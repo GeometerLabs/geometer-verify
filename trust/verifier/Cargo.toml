@@ -1,0 +1,56 @@
+# Rust workspace for Trust's checker (ADR 0002): the trust-verify program, its
+# WebAssembly build, and the vendored public pack-format crates it reuses.
+[workspace]
+resolver = "3"
+members = ["trust-verify-core", "trust-verify", "trust-verify-wasm"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+rust-version = "1.96"
+publish = false
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+
+# Shared, exactly pinned versions of the checker's third-party crates. All are
+# pure Rust (no C, no OpenSSL) so the same code builds for wasm32-unknown-unknown.
+# Argon2id at 64 MiB is slow without optimisation, and the vault vectors run it a dozen times in `cargo test`.
+# Only these two crates are optimised in dev builds; release (and the WebAssembly module) are unaffected.
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3
+
+[workspace.dependencies]
+# default-features = false so the wasm crate can leave the `receipts` feature out; the crates that need
+# it (the CLI, and the wasm crate by its own default feature) turn it on where they depend on the core.
+trust-verify-core = { path = "trust-verify-core", default-features = false }
+trust-verify-wasm = { path = "trust-verify-wasm" }
+# The public pack-format crates, from the Agents folder of this repository (agents/crates/): receipts are checked with geo-verify itself.
+geo-contracts = { path = "../../agents/crates/geo-contracts" }
+geo-verify = { path = "../../agents/crates/geo-verify" }
+sha2 = { version = "=0.11.1", default-features = false }
+rsa = { version = "=0.10.0", default-features = false, features = ["std"] }
+p384 = { version = "=0.14.0", default-features = false, features = ["arithmetic", "ecdsa", "sha384"] }
+p256 = { version = "=0.14.0", default-features = false, features = ["arithmetic", "ecdsa", "sha256"] }
+base64 = { version = "=0.22.1", default-features = false, features = ["std"] }
+miniz_oxide = { version = "=0.9.1", default-features = false, features = ["with-alloc"] }
+hex = { version = "=0.4.3", default-features = false, features = ["std"] }
+serde = { version = "=1.0.229", default-features = false, features = ["std", "derive"] }
+serde_json = { version = "=1.0.154", default-features = false, features = ["std"] }
+# The Vault reader (trust-verify-core feature `vault`, ADR 0003 section 11 and ADR 0004; Deferred D64). Same rules: pure
+# Rust, exact pins, nothing that pulls an operating-system random source (the reader never makes keys, so no `getrandom`).
+aes-gcm = { version = "=0.11.1", default-features = false, features = ["aes", "alloc"] }
+hkdf = { version = "=0.13.0", default-features = false }
+hmac = { version = "=0.13.0", default-features = false }
+argon2 = { version = "=0.6.0", default-features = false, features = ["alloc"] }
+unicode-normalization = { version = "=0.1.26", default-features = false }
+unicode-properties = { version = "=0.1.5", default-features = false, features = ["general-category"] }
+# Intel TDX quote verification (trust-verify-core feature `tdx`, ADR 0012; Deferred D20). MIT, pure Rust with its
+# `rustcrypto` backend: `default-features = false` leaves out `ring` (C and assembly), the reqwest/tokio collateral client
+# (`report`) and everything network. Intel collateral is an input; nothing here fetches.
+dcap-qvl = { version = "=0.7.1", default-features = false, features = ["std", "rustcrypto", "default-x509"] }

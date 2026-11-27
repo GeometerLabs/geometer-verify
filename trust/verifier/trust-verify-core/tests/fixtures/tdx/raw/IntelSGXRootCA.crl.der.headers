@@ -1,0 +1,15 @@
+HTTP/2 200 
+content-type: binary/octet-stream
+content-length: 294
+accept-ranges: bytes
+server: AmazonS3
+last-modified: Wed, 30 Sep 2026 07:01:36 GMT
+x-amz-version-id: _idSmllT3i3tkT.ZPCaB1IQvyc1dpNZC
+x-amz-server-side-encryption: AES256
+date: Fri, 27 Nov 2026 15:45:17 GMT
+etag: "a3d246a50122dbdb11caf9749a4fc40f"
+x-cache: RefreshHit from cloudfront
+via: 1.1 684f1650ade36a45327225d5374c18e4.cloudfront.net (CloudFront)
+x-amz-cf-pop: BLR50-P3
+x-amz-cf-id: c9W44ZDdFjBqw8qEEvYmrWg6z2itSt05kidTBIwSxpnb9znSatYGNw==
+
