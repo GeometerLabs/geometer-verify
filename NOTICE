@@ -5,7 +5,7 @@ This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 
 It includes or builds against the third-party software below. Each component
 keeps its own licence; the licence names are taken from the packages' own
-Cargo.toml files for the versions pinned in Cargo.lock. This list covers the
+Cargo.toml files for the versions pinned in agents/Cargo.lock. This list covers the
 Rust crates that Cargo.lock resolves for the workspace (the verifier, the
 contract crate, the generator and their tests); the TypeScript and Python
 bindings have no third-party dependencies.
@@ -13,9 +13,9 @@ bindings have no third-party dependencies.
 Test data
 ---------
 
-crates/geo-verify/tests/fixtures/acvp/ml-dsa-65.json contains ML-DSA-65
+agents/crates/geo-verify/tests/fixtures/acvp/ml-dsa-65.json contains ML-DSA-65
 signature-verification test vectors from the NIST ACVP-Server project. Their
-notice is kept intact in crates/geo-verify/tests/fixtures/acvp/LICENSE-NIST.txt.
+notice is kept intact in agents/crates/geo-verify/tests/fixtures/acvp/LICENSE-NIST.txt.
 
 BSD 3-Clause components (notice reproduced as the licence requires)
 -------------------------------------------------------------------
@@ -72,8 +72,8 @@ The remaining crates are licensed under MIT, Apache-2.0 or both (the choice is
 the user's), in some cases with the additional options named in the list. Their
 copyright notices are in their own packages and are available from crates.io.
 
-Crates resolved by Cargo.lock
------------------------------
+Crates resolved by agents/Cargo.lock
+------------------------------------
 
   anyhow 1.0.104: MIT OR Apache-2.0
   autocfg 1.5.1: Apache-2.0 OR MIT

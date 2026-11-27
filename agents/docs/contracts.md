@@ -1,6 +1,6 @@
 # Contracts: schemas, bindings and compatibility
 
-The schemas in this repository are the contract that Geometer's records follow. They are written once, in TOML, and the Rust, TypeScript and Python code that reads and writes those records is generated from them.
+The schemas in this folder are the contract that Geometer's records follow. They are written once, in TOML, and the Rust, TypeScript and Python code that reads and writes those records is generated from them.
 
 ## Files
 
@@ -39,7 +39,7 @@ cargo run -p contractgen            # rewrites the three generated files
 cargo run -p contractgen -- --check # fails if they are stale (CI runs this)
 ```
 
-Run both from the repository root; the generator reads and writes paths relative to it.
+Run both from the `agents/` folder; the generator reads and writes paths relative to it.
 
 ## Compatibility rules
 

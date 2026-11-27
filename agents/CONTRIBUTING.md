@@ -8,9 +8,11 @@ Outside pull requests are read and reviewed. This repository is exported from Ge
 
 ## Licence
 
-By submitting a contribution you agree that it is licensed under the Apache License, Version 2.0 (see LICENSE), and that you have the right to submit it. We do not ask for a separate contributor agreement.
+By submitting a contribution you agree that it is licensed under the Apache License, Version 2.0 (see [LICENSE](../LICENSE)), and that you have the right to submit it. We do not ask for a separate contributor agreement.
 
 ## Before you submit
+
+Run these from the `agents/` folder.
 
 ```
 cargo fmt --check
@@ -23,4 +25,4 @@ cargo run -q -p contractgen -- --check
 
 If you change `contracts/schemas/core.toml`, run `cargo run -p contractgen` and commit the regenerated files; the TypeScript and Python tests must pass with the shared vectors. See docs/contracts.md for the compatibility rules.
 
-Security problems: do not open an issue; see SECURITY.md.
+Security problems: do not open an issue; see [SECURITY.md](../SECURITY.md).

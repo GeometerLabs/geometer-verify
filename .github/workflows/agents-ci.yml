@@ -1,9 +1,13 @@
-name: ci
+# CI of the Geometer Agents product (folder agents/). Each product has its own workflows named <product>-*.yml;
+# every job here runs inside agents/ and only when something under agents/ (or this file) changes.
+name: agents-ci
 
 on:
   push:
     branches: [main]
+    paths: ["agents/**", ".github/workflows/agents-ci.yml"]
   pull_request:
+    paths: ["agents/**", ".github/workflows/agents-ci.yml"]
 
 permissions:
   contents: read
@@ -11,6 +15,10 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: "0"
+
+defaults:
+  run:
+    working-directory: agents
 
 jobs:
   rust:
@@ -49,10 +57,10 @@ jobs:
         with:
           python-version: "3.12"
       - name: TypeScript
-        working-directory: contracts/ts
+        working-directory: agents/contracts/ts
         run: npm test
       - name: Python
-        working-directory: contracts/python
+        working-directory: agents/contracts/python
         env:
           PYTHONDONTWRITEBYTECODE: "1"
         run: python3 -m unittest discover -s tests -v
@@ -92,5 +100,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: geo-verify-${{ matrix.os }}
-          path: target/release/geo-verify
+          path: agents/target/release/geo-verify
           if-no-files-found: error
