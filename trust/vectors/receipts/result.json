@@ -1,0 +1,22 @@
+{
+  "receipts": {
+    "seed": "141476c217163054db63a8e63b0ad37798d031c98047878c03bec8b47f38d2ab",
+    "public_key": "c89dc50b3bb94aba7434f57b2bc4bb8dd802248d26ebc0fc09f6091486e6f797",
+    "key_id": "key:22e2a5970d80b3142ac84a6b16f4aa5f8e91a87bd82b35dfff1697ddbb33aa4a",
+    "tenant": "gtr:22e2a5970d80b3142ac84a6b16f4aa5f8e91a87bd82b35dfff1697ddbb33aa4a",
+    "genesis_hash": "sha256:2ba8e560614fcf24191bcb9f54ef8167df880b192b12c3b81a2a34f38c4168bc",
+    "entry_hashes": [
+      "sha256:2862e1894bda295f2c62d0b798b9fdd3dc7f509a88552f53cd4b87d404a69107",
+      "sha256:a81beb8b06ebb2569bca9f39f8caa5af95c8664edc6df24561deec01e52d020b"
+    ],
+    "anchor_seq": "2"
+  },
+  "tinfoil_sample": {
+    "report_len": 1184,
+    "report_data": "901136ba338c1a4f64673c7582ed1ad08cc5d51fdf9fecffdb2299d629439926a34169cc57538f3c856a0fff8a650fea5f651fe95d7d018ca9cd111c873ccb6f",
+    "report_data_second_half_equals_key_config_pk": true,
+    "key_config": "000020a34169cc57538f3c856a0fff8a650fea5f651fe95d7d018ca9cd111c873ccb6f000400010002",
+    "evidence_digest": "sha256:509933d07be0301d05ec1370b0dbe34459f74c8592f35848c2bb5f7c63b6540f",
+    "key_config_digest": "sha256:04b2cb669953af6312e599791a67946f50164711329928d2d5d1e3136c0c0ca4"
+  }
+}

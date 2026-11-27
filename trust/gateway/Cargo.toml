@@ -1,0 +1,72 @@
+[package]
+name = "trust-gateway"
+description = "Geometer Trust's own sealed AI gateway: an EHBP-sealed, attested, metered front for a model server inside one confidential VM"
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+rust-version = "1.96"
+publish = false
+
+[[bin]]
+name = "trust-gateway"
+path = "src/main.rs"
+
+[lib]
+name = "trust_gateway"
+path = "src/lib.rs"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+
+[dependencies]
+aes-gcm = "0.11.1"
+base64 = "0.23.1"
+bytes = "1.12.2"
+flate2 = "1.1.11"
+getrandom = "0.4.3"
+hex = "0.4.3"
+hkdf = "0.13.0"
+hpke = { version = "0.15.2", default-features = false, features = ["alloc", "getrandom", "x25519", "aes"] }
+http-body-util = { version = "0.1.5", features = ["channel"] }
+hyper = { version = "1.13.0", features = ["server", "client", "http1", "http2"] }
+hyper-util = { version = "0.1.21", features = ["tokio", "server-auto", "client-legacy", "http1", "http2"] }
+rcgen = { version = "0.14.10", default-features = false, features = ["ring", "pem"] }
+rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha2 = "=0.11.1"
+subtle = "2.6.1"
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "io-util", "sync", "time", "fs", "signal"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12"] }
+toml = "1.2.3"
+p384 = { version = "0.14.0", default-features = false, features = ["arithmetic", "ecdsa", "sha384"], optional = true }
+trust-verify-core = { path = "../verifier/trust-verify-core", default-features = false, features = ["test-roots"], optional = true }
+
+# `fake-tsm` is for tests and for running the gateway on a machine with no SEV-SNP hardware (a developer Mac).
+# It signs a correctly laid out report with a TEST key chain (testpki/), so it must never be in a release build:
+# src/lib.rs refuses to compile it without debug assertions. Its crates are optional so a release build
+# links none of them. The checker is linked with its `test-roots` feature ONLY through this feature.
+[features]
+default = []
+fake-tsm = ["dep:p384", "dep:trust-verify-core"]
+
+[dev-dependencies]
+tempfile = "3"
+# The tests verify the boot key's signatures with ring, which rustls already links.
+ring_verify = { package = "ring", version = "0.17" }
+# The end-to-end test is a client: it opens answers with the gateway's own EHBP helpers and checks evidence over TLS.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+
+# The end-to-end tests start the real server with the fake TSM, so they need the feature.
+[[test]]
+name = "e2e"
+required-features = ["fake-tsm"]
+
+# Test helper: the checker's JSON request in on stdin, its result out, with the TEST root compiled in. The SDK's
+# end-to-end test spawns it as its evidence checker. It exists only under `fake-tsm`.
+[[bin]]
+name = "trust-check-testroots"
+path = "src/bin/check_testroots.rs"
+required-features = ["fake-tsm"]

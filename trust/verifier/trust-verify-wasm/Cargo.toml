@@ -1,0 +1,27 @@
+[package]
+name = "trust-verify-wasm"
+description = "WebAssembly front end of the Geometer Trust evidence checker (byte-buffer ABI)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# cdylib is the browser/Node module; rlib lets the CLI's test call the same
+# `run` function and compare its JSON with the CLI's.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+trust-verify-core.workspace = true
+
+# `receipts` (default on) adds the receipts operation, which links the vendored geo-verify
+# (ed25519, ML-DSA) and made the module ~1.7x larger. The SDK's embedded module is built with
+# --no-default-features (evidence and provenance only), because TypeScript reads receipts itself;
+# build with default features (or --features receipts) for a module that also checks receipt files.
+[features]
+default = ["receipts", "tdx"]
+receipts = ["trust-verify-core/receipts"]
+# `tdx` adds Intel TDX evidence (Phala, NEAR AI) through dcap-qvl. Off in the SDK's embedded module unless ADR 0012's size rule
+# says otherwise (see scripts/build-checker-wasm.mjs); on in the full build.
+tdx = ["trust-verify-core/tdx"]

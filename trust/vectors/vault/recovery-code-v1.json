@@ -1,0 +1,119 @@
+{
+  "format": "geometer.trust.test-vectors",
+  "suite": "vault/recovery-code-v1",
+  "source": {
+    "kind": "computed",
+    "by": "vectors/reference/ref.mjs",
+    "from": "ADR 0003 and ADR 0004 (accepted 27 Nov 2026)",
+    "runtime": "node v26.10.0"
+  },
+  "notes": [
+    "Input handling (exact rule 2): refuse any non-ASCII character first; strip space, tab, CR, LF, \"-\", \".\", \"_\"; ASCII upper-case; read O as 0 and I, L as 1; then 32 symbols of the alphabet."
+  ],
+  "cases": [
+    {
+      "name": "main",
+      "entropy_hex": "f0e1d2c3b4a5968778695a4b3c2d1e0f",
+      "expect": {
+        "check_hex": "b27379de",
+        "code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY"
+      }
+    },
+    {
+      "name": "pending code of the key-file pending case",
+      "entropy_hex": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+      "expect": {
+        "check_hex": "8694c49c",
+        "code": "B9D5-MPJT-B9D5-MPJT-B9D5-MPJT-BA39-9H4W"
+      }
+    },
+    {
+      "name": "lower case, no separators",
+      "input": "y3gx5gxmmpb8ey39b95krb8y1ys76yey",
+      "expect": {
+        "entropy_hex": "f0e1d2c3b4a5968778695a4b3c2d1e0f"
+      }
+    },
+    {
+      "name": "spaces, tabs and line breaks",
+      "input": "Y3GX\t5GXM\r\nMPB8 EY39 B95K RB8Y 1YS7 6YEY",
+      "expect": {
+        "entropy_hex": "f0e1d2c3b4a5968778695a4b3c2d1e0f"
+      }
+    },
+    {
+      "name": "dots and underscores",
+      "input": "Y3GX_5GXM.MPB8.EY39.B95K.RB8Y.1YS7.6YEY",
+      "expect": {
+        "entropy_hex": "f0e1d2c3b4a5968778695a4b3c2d1e0f"
+      }
+    },
+    {
+      "name": "I read as 1",
+      "input": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-IYS7-6YEY",
+      "expect": {
+        "entropy_hex": "f0e1d2c3b4a5968778695a4b3c2d1e0f"
+      }
+    },
+    {
+      "name": "l read as 1",
+      "input": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-lYS7-6YEY",
+      "expect": {
+        "entropy_hex": "f0e1d2c3b4a5968778695a4b3c2d1e0f"
+      }
+    },
+    {
+      "name": "o read as 0 (code containing a 0 built from other entropy)",
+      "entropy_hex": "00000000000000000000000000000000",
+      "input": "oooo-oooo-oooo-oooo-oooo-oooo-oo1M-GHHY",
+      "expect": {
+        "entropy_hex": "00000000000000000000000000000000"
+      }
+    }
+  ],
+  "refused": [
+    {
+      "name": "one symbol changed",
+      "input": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEZ",
+      "error": "vault/bad-recovery-code",
+      "message_kind": "typo"
+    },
+    {
+      "name": "U is not in the alphabet",
+      "input": "U3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+      "error": "vault/bad-recovery-code"
+    },
+    {
+      "name": "non-ASCII dotless i (JavaScript toUpperCase would map it to I) (exact rule 2)",
+      "input": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-ıYS7-6YEY",
+      "error": "vault/bad-recovery-code"
+    },
+    {
+      "name": "non-ASCII sharp s (exact rule 2)",
+      "input": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEYß",
+      "error": "vault/bad-recovery-code"
+    },
+    {
+      "name": "non-ASCII full-width digit (exact rule 2)",
+      "input": "Y３GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+      "error": "vault/bad-recovery-code"
+    },
+    {
+      "name": "31 symbols",
+      "input": "Y3GX5GXMMPB8EY39B95KRB8Y1YS76YE",
+      "error": "vault/bad-recovery-code"
+    },
+    {
+      "name": "33 symbols",
+      "input": "Y3GX5GXMMPB8EY39B95KRB8Y1YS76YEY0",
+      "error": "vault/bad-recovery-code"
+    },
+    {
+      "name": "a right code for another Vault (check passes, no slot opens)",
+      "input": "B9D5-MPJT-B9D5-MPJT-B9D5-MPJT-BA39-9H4W",
+      "error": "vault/bad-recovery-code",
+      "message_kind": "other-vault",
+      "with_key_file": "main"
+    }
+  ]
+}

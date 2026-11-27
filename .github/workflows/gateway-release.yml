@@ -1,0 +1,177 @@
+# Release workflow for the sealed AI gateway image (trust/gateway/image/README.md, ADR 0013, Deferred D5).
+# On a tag `gateway-vX.Y.Z` in the public repository GeometerLabs/geometer-verify (the repository is shared with the verifier,
+# which has its own releases, so the gateway's tags carry the `gateway-` prefix; the SDK floor compares the version after
+# the prefix): build the image twice and require the same bytes, compute the SEV-SNP launch measurement, sign a statement
+# of it with Sigstore, and publish a GitHub release.
+#
+# This file is written for the PUBLIC layout (the gateway lives in `trust/gateway/`): the private repository's export
+# (scripts/export-public.mjs) copies it unchanged to `.github/workflows/gateway-release.yml` of geometer-verify. The
+# monorepo's open export leaves it alone. The evidence checker accepts exactly this workflow file on `refs/tags/gateway-v*`
+# of that repository (verifier/trust-verify-core/src/geometer.rs, RELEASE_IDENTITY): do not rename the file or the tag prefix
+# without changing the checker.
+#
+# NOT RUN YET. It still needs (owner decisions, Deferred D5):
+#   1. A firmware file pinned in trust/gateway/image/inputs.lock (OVMF_SHA256) and its download address in the repository
+#      variable GATEWAY_OVMF_URL.
+#   2. The repository's `gateway-release` environment with a required reviewer: the publish job waits for a human.
+# Why the PUBLIC repository: the evidence checker accepts a measurement only from a Sigstore signature whose certificate
+# names that repository and was logged in the PUBLIC Rekor log; a private repository signs through GitHub's own Sigstore
+# instance with no public log entry, which the checker cannot verify (verifier/trust-verify-core/src/provenance.rs).
+# The `guard` job below stops a tag build anywhere else.
+#
+# Action versions are pinned to commit SHAs (looked up 27 Nov 2026 from each repo's releases).
+name: Gateway release
+
+on:
+  push:
+    tags: ["gateway-v*"]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build, compare and measure only. Nothing is signed or published."
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gateway-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # The public repository whose Sigstore identity the checker expects (its default expected repo).
+  PUBLIC_REPO: GeometerLabs/geometer-verify
+  PREDICATE_TYPE: https://geometer.dev/trust/predicate/sev-snp-guest/v1
+
+jobs:
+  guard:
+    name: Right repository
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Refuse to sign anywhere but the public repository
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.repository }}" != "$PUBLIC_REPO" ]; then
+            echo "::error::A gateway release must run in $PUBLIC_REPO (public, so the checker can verify the signature). This is ${{ github.repository }}."
+            exit 1
+          fi
+
+  build:
+    name: Build twice, compare, measure
+    needs: guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The runner has about 14 GB free; two builds of a 4 GB image need more at the peak.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force
+          df -h /
+
+      - name: Build 1
+        run: trust/gateway/image/build.sh "$PWD/build-a"
+      # The stage and cache are inputs, not results; remove them so build 2 has room.
+      - name: Make room
+        run: sudo rm -rf build-a/stage build-a/cache build-a/mkosi-cache build-a/mkosi-workspace
+
+      - name: Build 2
+        run: trust/gateway/image/build.sh "$PWD/build-b"
+
+      # Reproducibility check: the two builds must agree on every hash (disk, UKI, kernel, initrd, GCE tarball).
+      # A mismatch fails the release: a measurement nobody can reproduce is worth nothing to a verifier.
+      - name: Compare
+        run: |
+          diff -u build-a/out/SHA256SUMS build-b/out/SHA256SUMS
+          echo "Both builds produced identical files:"
+          cat build-a/out/SHA256SUMS
+          sudo rm -rf build-b
+
+      - name: Fetch the pinned firmware
+        env:
+          OVMF_URL: ${{ vars.GATEWAY_OVMF_URL }}
+        run: |
+          test -n "$OVMF_URL" || { echo "::error::repository variable GATEWAY_OVMF_URL is not set"; exit 1; }
+          curl -fsSL -o ovmf.fd "$OVMF_URL"   # measure.sh refuses it unless its SHA-256 equals OVMF_SHA256 in inputs.lock
+
+      - name: "Measure (direct-boot mode, the one that covers the image)"
+        run: trust/gateway/image/measure.sh --mode direct-boot --ovmf "$PWD/ovmf.fd" --build-dir "$PWD/build-a"
+
+      # The statement's content. `snp_measurement` is what the checker pins; the rest is for people and tools.
+      # The predicate is only built from a direct-boot measurement (the guard in jq), never from the GCE firmware value.
+      - name: Write geometer-deployment.json
+        run: |
+          mkdir release
+          jq --arg tag "${GITHUB_REF_NAME}" --arg commit "${GITHUB_SHA}" --arg repo "${GITHUB_REPOSITORY}" '
+            select(.mode == "direct-boot" and .covers_image == true)
+            | { snp_measurement: .snp_measurement, measurement_mode: .mode, vcpus: .vcpus, vcpu_type: .vcpu_type,
+                ovmf_sha256: .ovmf_sha256, uki_sha256: .uki_sha256, verity_root_hash: .verity_root_hash,
+                kernel_cmdline: .kernel_cmdline, sev_snp_measure_version: .sev_snp_measure_version,
+                source_repository: $repo, source_commit: $commit, release_tag: $tag }' \
+            build-a/out/measurement.json > release/geometer-deployment.json
+          test -s release/geometer-deployment.json
+          cat release/geometer-deployment.json
+
+      - name: Collect release files
+        run: |
+          cp build-a/out/measurement.json build-a/out/SHA256SUMS build-a/out/trust-gateway.efi release/
+          # GitHub allows 2 GiB per release file and the GCE disk is bigger (the model weights do not compress).
+          # Reassemble with:  cat trust-gateway-gcp.tar.gz.part-* > trust-gateway-gcp.tar.gz
+          split -b 1900M -d build-a/out/trust-gateway-gcp.tar.gz release/trust-gateway-gcp.tar.gz.part-
+          ls -l release
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gateway-release
+          path: release/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Sign and publish
+    needs: build
+    # A manual dry run stops after `build`. A tag push waits here for the `gateway-release` environment's reviewer.
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    environment: gateway-release
+    permissions:
+      contents: write      # create the release
+      id-token: write      # Sigstore: the workflow's identity certificate
+      attestations: write  # store the attestation next to the repository
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: gateway-release
+          path: release
+
+      # The attestation the evidence checker reads: an in-toto statement whose subject is geometer-deployment.json and
+      # whose predicate (that file) holds snp_measurement. Public repository -> public Sigstore + Rekor.
+      - name: Attest the measurement
+        id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: release/geometer-deployment.json
+          predicate-type: ${{ env.PREDICATE_TYPE }}
+          predicate-path: release/geometer-deployment.json
+
+      # Provenance (who built what, where) for the image files, for people who download them.
+      - name: Attest the image files
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: release/SHA256SUMS
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          cp "$BUNDLE" release/geometer-deployment.json.sigstore.json
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Sealed gateway $GITHUB_REF_NAME" \
+            --notes "Sealed AI gateway image. Launch measurement: \`$(jq -r .snp_measurement release/geometer-deployment.json)\`. Verify the signature with the Geometer Trust checker (expected repository ${GITHUB_REPOSITORY}). See trust/gateway/image/README.md for what the measurement covers." \
+            release/*

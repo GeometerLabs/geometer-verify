@@ -1,0 +1,36 @@
+#!/bin/bash
+# mkosi.postinst.chroot: runs inside the image tree after packages are installed. It turns the generic Debian
+# into the sealed gateway: enables our units and removes or masks every way to log in or change the machine.
+# Why it is a script and not config: mkosi has no "remove this package's files" setting, and the deny-list here
+# is the part a reviewer should read most carefully.
+set -euo pipefail
+
+# Our three services, on at boot.
+systemctl enable llama-server.service trust-gateway.service trust-gateway-usage-log.service
+
+# No way to log in on any console: not the serial port, not a virtual terminal, not a network login.
+systemctl mask getty.target serial-getty@.service console-getty.service getty@.service container-getty@.service \
+  autovt@.service debug-shell.service emergency.service rescue.service systemd-logind.service \
+  systemd-networkd-wait-online.service apt-daily.timer apt-daily-upgrade.timer
+
+# No ssh daemon, no ssh client, no remote shells. (They are not in Packages=; this makes a stray dependency loud.)
+for p in openssh-server openssh-client telnetd rsh-server; do
+  if dpkg -s "$p" >/dev/null 2>&1; then echo "refusing to build: $p is installed" >&2; exit 1; fi
+done
+
+# No login shells: every account that could get one gets nologin, and root's password stays locked.
+# shellcheck disable=SC2013  # account names have no spaces
+for u in $(awk -F: '$7 !~ /(nologin|false)$/ {print $1}' /etc/passwd); do
+  usermod --shell /usr/sbin/nologin "$u"
+done
+passwd -l root >/dev/null
+
+# No machine-specific identity or secrets baked in (the image must be the same bytes on every build).
+rm -f /etc/machine-id /var/lib/dbus/machine-id /etc/ssh/ssh_host_* 2>/dev/null || true
+: > /etc/machine-id
+# Keep logs in RAM only: they are never written to the (read-only) disk, and a reboot wipes them.
+mkdir -p /etc/systemd/journald.conf.d
+printf '[Journal]\nStorage=volatile\nForwardToConsole=no\nForwardToSyslog=no\nRuntimeMaxUse=64M\n' > /etc/systemd/journald.conf.d/volatile.conf
+
+# Drop what is only useful for logging in or debugging by hand.
+rm -rf /usr/share/man /usr/share/doc /usr/share/info /usr/share/locale /var/cache/* /var/log/* /tmp/* 2>/dev/null || true

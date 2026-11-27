@@ -1,0 +1,44 @@
+# inputs.lock: every input of the sealed gateway image, pinned. Sourced by build.sh, measure.sh and the
+# release workflow, so there is one place to read (and to review in a pull request) what an image is made of.
+# A value that says PENDING makes the scripts stop: nothing here is guessed.
+
+# ---- Builder container ----------------------------------------------------------------------------------
+# Debian trixie slim, multi-arch index digest (looked up 27 Nov 2026 from Docker Hub's registry API).
+DEBIAN_IMAGE="debian@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+# rust:1.96.1-trixie index digest (same lookup). 1.96.1 is gateway/rust-toolchain.toml's toolchain.
+RUST_IMAGE="rust@sha256:1f0dbad1df66647807e6952d1db85d0b2bda7606cb2139d82517e4f009967376"
+# Every apt package in the builder AND in the image comes from this one Debian snapshot, so the same
+# names resolve to the same files whenever the build runs. Change it deliberately, in its own commit.
+DEBIAN_SNAPSHOT="20261120T000000Z"
+# mkosi v27.1, pinned by commit (the tag's commit, not the tag).
+MKOSI_REPO="https://github.com/systemd/mkosi"
+MKOSI_COMMIT="ecf7f5702bb2052b7a69cab3fe7d37bc3b9ad77b"
+# sev-snp-measure 0.0.13 (Apache-2.0) from PyPI, sdist SHA-256.
+SEV_SNP_MEASURE_VERSION="0.0.13"
+SEV_SNP_MEASURE_SHA256="41031c56f3f64c3d09b9b272f266418e7e7352c0e9808837234627eef6076f27"
+
+# ---- Model server: llama.cpp (MIT), CPU only -------------------------------------------------------------
+LLAMA_CPP_TAG="b12800"
+LLAMA_CPP_COMMIT="47d6192fce301f627c4d3e1c6910588c364dce0e"
+# SHA-256 of https://github.com/ggml-org/llama.cpp/archive/refs/tags/b12800.tar.gz (computed 27 Nov 2026).
+# GitHub does not promise archive bytes forever; if it ever changes, the build fails and the answer is to
+# check the commit above and re-pin, not to skip the check.
+LLAMA_CPP_SHA256="8fcf468223fd7137886cdc2775ec3187e2c85f5279c9dedc14fc41f8a0acbfe3"
+
+# ---- Model weights ----------------------------------------------------------------------------------------
+# Qwen3-4B, Q4_K_M GGUF, Apache-2.0, 2.5 GB: small enough for 4 CPU cores and 16 GB. Pinned to the
+# Hugging Face repository revision and to the file's SHA-256 (the LFS object id the API reports).
+MODEL_NAME="qwen3-4b-q4_k_m"
+MODEL_URL="https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf"
+MODEL_SHA256="7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5"
+
+# ---- Launch measurement inputs (measure.sh) ----------------------------------------------------------------
+# The firmware that boots the guest with the kernel, initrd and command line hashed into the measurement:
+# an AMD SEV "AmdSev" OVMF build (AMDESE/AMDSEV, OvmfPkg/AmdSev). Not chosen yet: it depends on the host
+# the owner picks (see README.md, "Where the measurement is meaningful"). Until then measure.sh refuses.
+OVMF_SHA256="PENDING"
+# Virtual CPUs and CPU model the guest is launched with. Both change the measurement.
+SNP_VCPUS="4"
+SNP_VCPU_TYPE="EPYC-Milan"
+# Google's published SEV-SNP firmware, for `measure.sh --mode gcp` (see README.md). Not pinned yet.
+GCE_OVMF_SHA256="PENDING"

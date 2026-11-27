@@ -1,0 +1,127 @@
+{
+  "format": "geometer.trust.test-vectors",
+  "suite": "vault/search-v1",
+  "source": {
+    "kind": "computed",
+    "by": "vectors/reference/ref.mjs",
+    "from": "ADR 0003 and ADR 0004 (accepted 27 Nov 2026)",
+    "runtime": "node v26.10.0"
+  },
+  "notes": [
+    "The search key is current-key only; vault.searchKeys returns one per known key, current first."
+  ],
+  "cases": [
+    {
+      "name": "main",
+      "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "sk_hex": "30a977d660dca715b60d826823a0f77bae3c1e5cc7c175dfd460bcb6c327223a",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "field": "title"
+      },
+      "value": "shopping list",
+      "expect": {
+        "msg_hex": "67656f6d657465722d7472757374207661756c742076312073656172636800000000086d792d6e6f74657300000008757365722d313233000000056e6f746573000000057469746c650000000d73686f7070696e67206c697374",
+        "hmac_hex": "9ec8126d0203ab88816e0a0f30d7ad637a10bae8e38e624b5e107d44d43d2470",
+        "search_key": "gts1.nsgSbQIDq4iBbgoPMNetYw"
+      }
+    },
+    {
+      "name": "another table",
+      "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "drafts",
+        "field": "title"
+      },
+      "value": "shopping list",
+      "expect": {
+        "search_key": "gts1.Mi-5wgZgRDL2tvhmczgOyQ",
+        "differs_from_main": true
+      }
+    },
+    {
+      "name": "another field",
+      "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "field": "body"
+      },
+      "value": "shopping list",
+      "expect": {
+        "search_key": "gts1.9n2eU2xPmwMnIKt8km5Isw",
+        "differs_from_main": true
+      }
+    },
+    {
+      "name": "upper-case S (no normalisation inside Trust)",
+      "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "field": "title"
+      },
+      "value": "Shopping list",
+      "expect": {
+        "search_key": "gts1.At0R99XQPTXDRp5crYQDkg",
+        "differs_from_main": true
+      }
+    },
+    {
+      "name": "NFD spelling of café (no normalisation inside Trust)",
+      "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "field": "title"
+      },
+      "value": "café",
+      "expect": {
+        "search_key": "gts1.cf1UuVaXQF2wAN5GuP8Nkg",
+        "differs_from_main": true
+      }
+    },
+    {
+      "name": "NFC spelling of café",
+      "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "field": "title"
+      },
+      "value": "café",
+      "expect": {
+        "search_key": "gts1.ESIcBSJnCpCFyjHD9SiviQ",
+        "differs_from_main": true
+      }
+    }
+  ],
+  "refused": [
+    {
+      "name": "empty value",
+      "context": {
+        "app": "my-notes",
+        "user": "user-123",
+        "table": "notes",
+        "field": "title"
+      },
+      "value": "",
+      "error": "vault/bad-input"
+    }
+  ],
+  "rules": [
+    {
+      "name": "lone surrogate in value",
+      "value": "a string of one UTF-16 code unit, 0xD800 (not the six characters \\uD800); JSON files cannot carry it portably",
+      "error": "vault/bad-input"
+    }
+  ]
+}

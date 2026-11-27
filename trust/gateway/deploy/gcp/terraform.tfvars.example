@@ -1,0 +1,7 @@
+# terraform.tfvars.example: copy to terraform.tfvars (which git ignores) and fill in. Nothing here is applied until
+# the owner runs `terraform apply` (gateway/deploy/README.md).
+project_id                             = "REPLACE-with-the-project-id-you-created-in-the-geometerlabs-account"
+image_gcs_uri                          = "gs://REPLACE-bucket/trust-gateway-gcp.tar.gz"
+image_version                          = "gateway-v0.1.0"
+acknowledge_gcp_measures_firmware_only = false # set to true only after reading the README, "Read this first"
+# region / zone / machine_type have defaults; enable_gpu_variant stays false.

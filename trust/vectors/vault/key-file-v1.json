@@ -1,0 +1,751 @@
+{
+  "format": "geometer.trust.test-vectors",
+  "suite": "vault/key-file-v1",
+  "source": {
+    "kind": "computed",
+    "by": "vectors/reference/ref.mjs",
+    "from": "ADR 0003 and ADR 0004 (accepted 27 Nov 2026)",
+    "runtime": "node v26.10.0"
+  },
+  "notes": [
+    "Every refused key file differs from `main` in one way and keeps main's MAC unless the name says otherwise.",
+    "when: decode = before any prompt; unlock = the unwrap fails; after-unlock = the MAC check after the unwrap."
+  ],
+  "cases": [
+    {
+      "name": "main",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "length": 1190,
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "expect": {
+        "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "kid_hex": "c1bf582d660973667a30b4648358f516",
+        "vault_id_hex": "0123456789abcdef0123456789abcdef",
+        "epoch": "2",
+        "revision": "5",
+        "passkey_wrap_key_hex": "0abc1a39ac19d1384929eadf31d7b21e2256b1456d7c01f8dc0b5599a92943ea",
+        "argon2id_hex": "a24fe17dee0b9c0db616a8c4fdeb64483cca4fb7debcd42f9f6fdaca60f063e4",
+        "passphrase_wrap_key_hex": "ed0e0ebbf62fb752cddcff80ec7c9b0830cc20ca2da48b21b8954a73d1468cda",
+        "recovery_wrap_key_hex": "55f47c251933ce2899b1e6ebe886e0de17c62674dc00b6694643b7b93357cf6e",
+        "ring_key_hex": "2dc384a53f7c6dcfc4124f146caa14e41435c7632d9d73f7ce8a62e0e933487f",
+        "previous": [
+          {
+            "kid_hex": "0814d964d55842b721e10b91aacfe287",
+            "master_hex": "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100"
+          }
+        ],
+        "mac_key_hex": "5892313c1b0d937b550c29f70f6ee4facbd9e363611a2524766a4f1c78d13eab",
+        "mac_input": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+        "wrap_aad_passphrase_hex": "67656f6d657465722d7472757374207661756c74207631206b65792d7772617000010123456789abcdef0123456789abcdef020202020202020202c1bf582d660973667a30b4648358f5160000000000000002000000086d792d6e6f74657300000008757365722d313233",
+        "ring_aad_hex": "67656f6d657465722d7472757374207661756c742076312072696e672d7772617000010123456789abcdef0123456789abcdefc1bf582d660973667a30b4648358f5160814d964d55842b721e10b91aacfe2870000000000000002000000086d792d6e6f74657300000008757365722d313233",
+        "reencode_equals_input": true
+      }
+    },
+    {
+      "name": "pending: a confirmed and a pending recovery slot (review F6)",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"aIfCxr0zhJ2ZMAGzAeixGg6I3liRPo0RXgDC9C3+n3o=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"6\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"},{\"created_ms\":\"1764201700000\",\"id\":\"BAQEBAQEBAQ=\",\"kind\":\"recovery-code\",\"nonce\":\"d3d3d3d3d3d3d3d3\",\"pending_code\":{\"nonce\":\"iIiIiIiIiIiIiIiI\",\"wrapped\":\"62WO39gobvFRxbEtmaXnUu2KrZ5GdeCk3ToZMxK3Xzs=\"},\"salt\":\"mZmZmZmZmZmZmZmZmZmZmQ==\",\"status\":\"pending\",\"wrapped\":\"fv/qmOw9nu8pzfl9jIgTv4ZuCxTLjRnQ0g0aE/zf8zw8XedRWxsulqh88xtBLunp\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "length": 1522,
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "expect": {
+        "pending_code_key_hex": "c8c9b25e9d6124c1e49ce388bdc247773931c31ac80cd3840154ae5ebbde1bc0",
+        "pending_code_aad_hex": "67656f6d657465722d7472757374207661756c742076312070656e64696e672d636f64652d7772617000010123456789abcdef0123456789abcdef0404040404040404c1bf582d660973667a30b4648358f5160000000000000002000000086d792d6e6f74657300000008757365722d313233",
+        "on_recovery_code": {
+          "code": "B9D5-MPJT-B9D5-MPJT-B9D5-MPJT-BA39-9H4W",
+          "replacesPrevious": true,
+          "reason": "requested"
+        },
+        "both_codes_open": [
+          "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+          "B9D5-MPJT-B9D5-MPJT-B9D5-MPJT-BA39-9H4W"
+        ],
+        "after_confirm": "the pending slot becomes confirmed and the old confirmed slot is removed"
+      }
+    },
+    {
+      "name": "old: a genuine epoch-1 key file of the previous master (what a rollback would put back)",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"1\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"mac\":\"wy5fCnvnXGr1D3fMgOoJFwKg24Rl94frGUjTf4G4XKw=\",\"previous\":[],\"retired\":[],\"revision\":\"2\",\"slots\":[{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"EhISEhISEhISEhISEhISEg==\",\"wrapped\":\"IVNxxdHJOnDxY+NxpVXmG2BONydBW8MwmiuJ7ZiegNGNc19qD5GMyGsbPhVa29yB\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"NDQ0NDQ0NDQ0NDQ0NDQ0NA==\",\"status\":\"confirmed\",\"wrapped\":\"vurzhdk9JwceVhwawgmSwzo4KMmzZJ5VJ+jj/EHd0gnZSDTGJiUV9p03ak7fW806\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "length": 782,
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "an older passphrase of mine",
+        "recovery_code": "1WF2-TF2B-B9MQ-H1WP-MPTC-7MQ1-Y2TR-7SA3"
+      },
+      "expect": {
+        "master_hex": "1f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100",
+        "kid_hex": "0814d964d55842b721e10b91aacfe287",
+        "vault_id_hex": "0123456789abcdef0123456789abcdef",
+        "epoch": "1",
+        "revision": "2"
+      }
+    },
+    {
+      "name": "NFC passphrase opened with its NFD spelling",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"j2FV2nzIE7BWB4siQPBVICcmwruJt2/vCgVrtl8JLRU=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"hG36FVMTnr8Te5Z/Rd7j0QKRvpR8WN9XBx6b6m7cH+N/zTIY9EY2mkyDSSKheRZX\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "Café-Café-Café-1"
+      },
+      "expect": {
+        "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      }
+    }
+  ],
+  "refused": [
+    {
+      "name": "wrong passphrase",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery stapler"
+      },
+      "error": "vault/wrong-passphrase",
+      "when": "unlock"
+    },
+    {
+      "name": "app changed",
+      "key_file": "{\"app\":\"other-app\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/key-file-damaged",
+      "when": "decode"
+    },
+    {
+      "name": "Argon2 m above the ceiling",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":1000000,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/key-file-damaged",
+      "when": "decode"
+    },
+    {
+      "name": "Argon2 m below the v1 floor (review F10)",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":32768,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/key-file-damaged",
+      "when": "decode"
+    },
+    {
+      "name": "Argon2 t below the v1 floor (review F10)",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":2,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/key-file-damaged",
+      "when": "decode"
+    },
+    {
+      "name": "two passphrase slots (review F9)",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"BQUFBQUFBQU=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/key-file-damaged",
+      "when": "decode"
+    },
+    {
+      "name": "duplicate credential id (exact rule 3)",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"},{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"BgYGBgYGBgY=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/key-file-damaged",
+      "when": "decode"
+    },
+    {
+      "name": "two confirmed recovery slots",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"},{\"created_ms\":\"1764201600000\",\"id\":\"BwcHBwcHBwc=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/key-file-damaged",
+      "when": "decode"
+    },
+    {
+      "name": "no recovery slot",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/key-file-damaged",
+      "when": "decode"
+    },
+    {
+      "name": "pending recovery slot without its pending_code",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"pending\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/key-file-damaged",
+      "when": "decode"
+    },
+    {
+      "name": "unknown field",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\",\"x\":1}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/key-file-damaged",
+      "when": "decode"
+    },
+    {
+      "name": "v 2",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":2,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/unknown-version",
+      "when": "decode"
+    },
+    {
+      "name": "non-canonical base64: padding removed (exact rule 6)",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/key-file-damaged",
+      "when": "decode"
+    },
+    {
+      "name": "non-canonical base64: base64url alphabet (exact rule 6)",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs_ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/key-file-damaged",
+      "when": "decode"
+    },
+    {
+      "name": "lone surrogate from a JSON escape (exact rule 6)",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\\ud800\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/key-file-damaged",
+      "when": "decode"
+    },
+    {
+      "name": "epoch changed (bound into every wrap): nothing opens",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"3\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/wrong-passphrase",
+      "when": "unlock",
+      "also": {
+        "recovery_code": "vault/bad-recovery-code (other-vault message)"
+      }
+    },
+    {
+      "name": "a top-level field changed: the MAC fails after unlock (review F6)",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600001\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/key-file-damaged",
+      "when": "after-unlock"
+    },
+    {
+      "name": "the recovery slot set to pending with a pending_code copied from the pending case: the MAC fails after unlock (review F6)",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"pending_code\":{\"nonce\":\"iIiIiIiIiIiIiIiI\",\"wrapped\":\"62WO39gobvFRxbEtmaXnUu2KrZ5GdeCk3ToZMxK3Xzs=\"},\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"pending\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/key-file-damaged",
+      "when": "after-unlock"
+    },
+    {
+      "name": "one MAC bit flipped",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"Nabqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/key-file-damaged",
+      "when": "after-unlock"
+    },
+    {
+      "name": "the key id replaced by an unrelated key id (bound into every wrap): nothing opens",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"q6urq6urq6urq6urq6urqw==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/wrong-passphrase",
+      "when": "unlock"
+    },
+    {
+      "name": "the key id equal to a previous key id (a key id may appear only once)",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/key-file-damaged",
+      "when": "decode"
+    },
+    {
+      "name": "a retired key id that is also in previous",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[\"CBTZZNVYQrch4QuRqs/ihw==\"],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/key-file-damaged",
+      "when": "decode"
+    },
+    {
+      "name": "no vault_id",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":1}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/key-file-damaged",
+      "when": "decode"
+    },
+    {
+      "name": "revision 0",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"0\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/key-file-damaged",
+      "when": "decode"
+    },
+    {
+      "name": "revision lower than epoch",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"1\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/key-file-damaged",
+      "when": "decode"
+    },
+    {
+      "name": "vault_id changed (bound into every wrap): nothing opens (delta review D4)",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"5\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"/v7+/v7+/v7+/v7+/v7+/g==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/wrong-passphrase",
+      "when": "unlock"
+    },
+    {
+      "name": "revision raised without the MAC (delta review D1)",
+      "key_file": "{\"app\":\"my-notes\",\"created_ms\":\"1764201600000\",\"epoch\":\"2\",\"format\":\"geometer.trust.vault-key-file\",\"kid\":\"wb9YLWYJc2Z6MLRkg1j1Fg==\",\"mac\":\"NKbqvy68ljo42qkgx4UQaGIiGn3OGmJIWCZFO3EBQZs=\",\"previous\":[{\"kid\":\"CBTZZNVYQrch4QuRqs/ihw==\",\"nonce\":\"ZmZmZmZmZmZmZmZm\",\"wrapped\":\"JuBPFfCvfAbcLwWFroMDxJ/+imUdTpxNBY1/d3BDA4Wk9IkbJ89mWPYnikiy5q5O\"}],\"retired\":[],\"revision\":\"7\",\"slots\":[{\"created_ms\":\"1764201600000\",\"credential\":\"e049LBsKmYh3ZlVEMyIRAA==\",\"id\":\"AQEBAQEBAQE=\",\"kind\":\"passkey\",\"nonce\":\"ERERERERERERERER\",\"prf_salt\":\"mZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk=\",\"wrapped\":\"BqGl4ALJISp5UTkkQm/5slC7zCsZRY/d5T82oXjlvqHN6dJudR97lWyiWbwAgTd3\"},{\"argon2\":{\"m\":65536,\"p\":4,\"t\":3,\"v\":19},\"created_ms\":\"1764201600000\",\"id\":\"AgICAgICAgI=\",\"kind\":\"passphrase\",\"nonce\":\"MzMzMzMzMzMzMzMz\",\"salt\":\"IiIiIiIiIiIiIiIiIiIiIg==\",\"wrapped\":\"GwdPFNVrBZ2fzuK5paP70oIq2O2gu0nrN/3gRTOmqQrOD3ViUXF/r2gdnIwP89hW\"},{\"created_ms\":\"1764201600000\",\"id\":\"AwMDAwMDAwM=\",\"kind\":\"recovery-code\",\"nonce\":\"VVVVVVVVVVVVVVVV\",\"salt\":\"RERERERERERERERERERERA==\",\"status\":\"confirmed\",\"wrapped\":\"vVqGYiggsDK/NaDt0wnx2yPHNg8PCbfZLCWMz1cu12TBnP/XWwxJQuEdS/u6ZOZo\"}],\"user\":\"user-123\",\"v\":1,\"vault_id\":\"ASNFZ4mrze8BI0VniavN7w==\"}",
+      "caller": {
+        "app": "my-notes",
+        "user": "user-123"
+      },
+      "secrets": {
+        "passphrase": "correct horse battery staple",
+        "recovery_code": "Y3GX-5GXM-MPB8-EY39-B95K-RB8Y-1YS7-6YEY",
+        "prf_output_hex": "c4172e982e9097c39a6c0cb720cb375b92e3fcad154a63e43a93f1096b1e1973",
+        "prf_credential_hex": "7b4e3d2c1b0a99887766554433221100"
+      },
+      "error": "vault/key-file-damaged",
+      "when": "after-unlock"
+    }
+  ],
+  "rules": [
+    {
+      "name": "a file over 65,536 bytes",
+      "error": "vault/key-file-damaged",
+      "when": "decode"
+    },
+    {
+      "name": "previous holds 33 entries",
+      "error": "vault/key-file-damaged",
+      "when": "decode"
+    },
+    {
+      "name": "retired holds 257 entries",
+      "error": "vault/key-file-damaged",
+      "when": "decode"
+    }
+  ],
+  "device_notes": [
+    {
+      "name": "same lineage, epoch, key id and revision: accept",
+      "note": {
+        "key_hex": "000000086d792d6e6f74657300000008757365722d313233",
+        "lineages": {
+          "0123456789abcdef0123456789abcdef": {
+            "epoch": "2",
+            "revision": "5",
+            "kid_hex": "c1bf582d660973667a30b4648358f516",
+            "superseded_hex": [],
+            "retired_hex": []
+          }
+        }
+      },
+      "key_file": "main",
+      "result": "accept"
+    },
+    {
+      "name": "newer epoch and revision: accept; the old key id becomes superseded",
+      "note": {
+        "key_hex": "000000086d792d6e6f74657300000008757365722d313233",
+        "lineages": {
+          "0123456789abcdef0123456789abcdef": {
+            "epoch": "1",
+            "revision": "2",
+            "kid_hex": "0814d964d55842b721e10b91aacfe287",
+            "superseded_hex": [],
+            "retired_hex": []
+          }
+        }
+      },
+      "key_file": "main",
+      "result": "accept",
+      "note_after": {
+        "key_hex": "000000086d792d6e6f74657300000008757365722d313233",
+        "lineages": {
+          "0123456789abcdef0123456789abcdef": {
+            "epoch": "2",
+            "revision": "5",
+            "kid_hex": "c1bf582d660973667a30b4648358f516",
+            "superseded_hex": [
+              "0814d964d55842b721e10b91aacfe287"
+            ],
+            "retired_hex": []
+          }
+        }
+      }
+    },
+    {
+      "name": "older epoch: refuse before any prompt (review F2)",
+      "note": {
+        "key_hex": "000000086d792d6e6f74657300000008757365722d313233",
+        "lineages": {
+          "0123456789abcdef0123456789abcdef": {
+            "epoch": "2",
+            "revision": "5",
+            "kid_hex": "c1bf582d660973667a30b4648358f516",
+            "superseded_hex": [
+              "0814d964d55842b721e10b91aacfe287"
+            ],
+            "retired_hex": []
+          }
+        }
+      },
+      "key_file": "old",
+      "result": "vault/key-file-rolled-back"
+    },
+    {
+      "name": "same epoch, lower revision: refuse (delta review D1)",
+      "note": {
+        "key_hex": "000000086d792d6e6f74657300000008757365722d313233",
+        "lineages": {
+          "0123456789abcdef0123456789abcdef": {
+            "epoch": "2",
+            "revision": "6",
+            "kid_hex": "c1bf582d660973667a30b4648358f516",
+            "superseded_hex": [],
+            "retired_hex": []
+          }
+        }
+      },
+      "key_file": "main",
+      "result": "vault/key-file-rolled-back"
+    },
+    {
+      "name": "a key id the note retired is still in previous: refuse (delta review D1)",
+      "note": {
+        "key_hex": "000000086d792d6e6f74657300000008757365722d313233",
+        "lineages": {
+          "0123456789abcdef0123456789abcdef": {
+            "epoch": "2",
+            "revision": "5",
+            "kid_hex": "c1bf582d660973667a30b4648358f516",
+            "superseded_hex": [],
+            "retired_hex": [
+              "0814d964d55842b721e10b91aacfe287"
+            ]
+          }
+        }
+      },
+      "key_file": "main",
+      "result": "vault/key-file-rolled-back"
+    },
+    {
+      "name": "same epoch, another key id: refuse",
+      "note": {
+        "key_hex": "000000086d792d6e6f74657300000008757365722d313233",
+        "lineages": {
+          "0123456789abcdef0123456789abcdef": {
+            "epoch": "2",
+            "revision": "5",
+            "kid_hex": "ffffffffffffffffffffffffffffffff",
+            "superseded_hex": [],
+            "retired_hex": []
+          }
+        }
+      },
+      "key_file": "main",
+      "result": "vault/key-file-rolled-back"
+    },
+    {
+      "name": "a superseded key id as current: refuse",
+      "note": {
+        "key_hex": "000000086d792d6e6f74657300000008757365722d313233",
+        "lineages": {
+          "0123456789abcdef0123456789abcdef": {
+            "epoch": "1",
+            "revision": "4",
+            "kid_hex": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "superseded_hex": [
+              "c1bf582d660973667a30b4648358f516"
+            ],
+            "retired_hex": []
+          }
+        }
+      },
+      "key_file": "main",
+      "result": "vault/key-file-rolled-back"
+    },
+    {
+      "name": "another lineage known at a higher epoch: this lineage has no state, so accept (delta review D4)",
+      "note": {
+        "key_hex": "000000086d792d6e6f74657300000008757365722d313233",
+        "lineages": {
+          "fefefefefefefefefefefefefefefefe": {
+            "epoch": "5",
+            "revision": "9",
+            "kid_hex": "dddddddddddddddddddddddddddddddd",
+            "superseded_hex": [],
+            "retired_hex": []
+          }
+        }
+      },
+      "key_file": "main",
+      "result": "accept",
+      "note_after": {
+        "key_hex": "000000086d792d6e6f74657300000008757365722d313233",
+        "lineages": {
+          "fefefefefefefefefefefefefefefefe": {
+            "epoch": "5",
+            "revision": "9",
+            "kid_hex": "dddddddddddddddddddddddddddddddd",
+            "superseded_hex": [],
+            "retired_hex": []
+          },
+          "0123456789abcdef0123456789abcdef": {
+            "epoch": "2",
+            "revision": "5",
+            "kid_hex": "c1bf582d660973667a30b4648358f516",
+            "superseded_hex": [],
+            "retired_hex": []
+          }
+        }
+      }
+    },
+    {
+      "name": "no note (a new device): accept",
+      "note": null,
+      "key_file": "main",
+      "result": "accept"
+    }
+  ]
+}

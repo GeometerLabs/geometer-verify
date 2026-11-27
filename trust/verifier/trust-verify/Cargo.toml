@@ -1,0 +1,23 @@
+[package]
+name = "trust-verify"
+description = "Command-line front end of the Geometer Trust evidence checker"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "trust-verify"
+path = "src/main.rs"
+
+[dependencies]
+# The CLI keeps every command, so it always turns the core's `receipts`, `vault` and `tdx` features on.
+trust-verify-core = { workspace = true, features = ["receipts", "vault", "tdx"] }
+hex.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+trust-verify-wasm.workspace = true  # default features: its test compares the receipts operation with the CLI
+base64.workspace = true
+serde_json.workspace = true
