@@ -32,6 +32,10 @@ jobs:
           rustup toolchain install "$channel" --profile minimal --target wasm32-unknown-unknown
           rustup default "$channel"
           rustc --version
+      # The licence test runs `cargo metadata --offline`, which needs every crate in the lock file on disk, also those of
+      # features and platforms the tests do not build. A fresh runner has only what a build downloaded.
+      - name: Download every locked crate
+        run: cargo fetch --locked
       - name: Test
         run: cargo test --locked --workspace
       - name: The WebAssembly module builds
