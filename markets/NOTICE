@@ -1,0 +1,9 @@
+Geometer Markets: the open offline record verifier (markets/)
+Copyright 2026 Naval Tharun
+
+This folder is licensed under the Apache License, Version 2.0: see the LICENSE
+file in this directory (and at the root of the geometer-verify repository).
+
+Third-party software:
+  None. The markets/ Go module and geometer-markets-verify CLI depend strictly
+  on the Go standard library with zero external modules.
