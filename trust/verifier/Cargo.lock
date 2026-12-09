@@ -668,7 +668,7 @@ dependencies = [
 
 [[package]]
 name = "geo-contracts"
-version = "0.1.0-alpha.3"
+version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
  "hex",
@@ -677,7 +677,7 @@ dependencies = [
 
 [[package]]
 name = "geo-verify"
-version = "0.1.0-alpha.3"
+version = "0.1.0"
 dependencies = [
  "ed25519-dalek",
  "geo-contracts",
