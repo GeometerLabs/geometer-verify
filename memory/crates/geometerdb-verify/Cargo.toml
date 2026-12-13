@@ -27,7 +27,7 @@ cli = ["dep:clap"]
 wasm = ["dep:wasm-bindgen"]
 
 [dependencies]
-ed25519-dalek = { version = "=2.2.0", default-features = false, features = ["std"] }
+ed25519-dalek = { version = "=2.2.0", default-features = false, features = ["std", "zeroize"] }
 sha2 = { version = "=0.11.1", default-features = false }
 hex = "=0.4.3"
 serde = { version = "=1.0.229", features = ["derive"] }
