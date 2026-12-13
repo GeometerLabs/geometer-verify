@@ -111,3 +111,41 @@ func TestClassicalOnlySignaturePolicy(t *testing.T) {
 		t.Fatalf("expected warning %q, got %v", ClassicalOnlyWarning, optRes.Warnings)
 	}
 }
+
+func TestVerifySignatureRejectsDualSuiteDowngradeAndEmptyKeyID(t *testing.T) {
+	now := time.Date(2026, 12, 6, 13, 30, 0, 0, time.UTC)
+	kp, err := GenerateKeyPair("downgrade-test", now)
+	if err != nil {
+		t.Fatalf("GenerateKeyPair: %v", err)
+	}
+	pub := kp.PublicBundle()
+	digest := "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"
+
+	sig, err := SignDigest(kp, digest, now)
+	if err != nil {
+		t.Fatalf("SignDigest: %v", err)
+	}
+
+	// 1. Dual suite with stripped ML-DSA-65 signature MUST fail even when AcceptClassicalOnly is true.
+	downgraded := sig
+	downgraded.MLDSA65SigB64 = ""
+	downgraded.AlgorithmSuite = AlgorithmSuiteDual
+	resDown := VerifySignature(pub, digest, downgraded, VerifyOptions{AcceptClassicalOnly: true})
+	if resDown.Valid {
+		t.Fatalf("expected dual-suite downgrade (missing ML-DSA-65) to fail even with AcceptClassicalOnly, got %+v", resDown)
+	}
+	if !strings.Contains(strings.Join(resDown.Errors, "; "), "downgrade") {
+		t.Fatalf("expected downgrade error message, got %v", resDown.Errors)
+	}
+
+	// 2. Empty KeyID on signature MUST NOT bypass key_id check when pub.KeyID is set.
+	emptyKeyID := sig
+	emptyKeyID.KeyID = ""
+	resEmptyID := VerifySignature(pub, digest, emptyKeyID, VerifyOptions{})
+	if resEmptyID.Valid {
+		t.Fatalf("expected empty sig.KeyID to fail verification when pub.KeyID is non-empty, got %+v", resEmptyID)
+	}
+	if !strings.Contains(strings.Join(resEmptyID.Errors, "; "), "key_id mismatch") {
+		t.Fatalf("expected key_id mismatch error, got %v", resEmptyID.Errors)
+	}
+}

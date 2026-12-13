@@ -1,11 +1,14 @@
 package bundle
 
 import (
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
+	"strings"
 	"time"
 )
 
@@ -87,6 +90,83 @@ func FileEntryFromDisk(relPath, diskPath, mediaType string) (FileEntry, error) {
 	}, nil
 }
 
+// ValidateRelPath strictly validates that rel is a clean, relative,
+// forward-slash path containing no parent traversals, backslashes, leading
+// slashes, volume prefixes, or ASCII control characters (including NUL).
+func ValidateRelPath(rel string) error {
+	if rel == "" {
+		return errors.New("empty path")
+	}
+	for i := 0; i < len(rel); i++ {
+		if rel[i] < 0x20 || rel[i] == 0x7f {
+			return errors.New("path contains control character")
+		}
+	}
+	if strings.Contains(rel, "\\") {
+		return errors.New("path must use forward slashes")
+	}
+	if strings.HasPrefix(rel, "/") || filepath.IsAbs(rel) || filepath.VolumeName(rel) != "" {
+		return errors.New("path must be relative")
+	}
+	for _, seg := range strings.Split(rel, "/") {
+		if seg == "" || seg == "." || seg == ".." {
+			return fmt.Errorf("path contains invalid segment %q", seg)
+		}
+	}
+	if path.Clean(rel) != rel {
+		return errors.New("path must be clean")
+	}
+	return nil
+}
+
+// OpenRegularFile validates rel, verifies via os.Lstat that no path component
+// inside root is a symlink and that the leaf is a regular file, opens it, and
+// confirms via f.Stat() + os.SameFile that the opened descriptor matches the
+// inspected regular file.
+func OpenRegularFile(root, rel string) (*os.File, error) {
+	if err := ValidateRelPath(rel); err != nil {
+		return nil, err
+	}
+	parts := strings.Split(rel, "/")
+	cur := root
+	var leafInfo os.FileInfo
+	for i, part := range parts {
+		cur = filepath.Join(cur, part)
+		info, err := os.Lstat(cur)
+		if err != nil {
+			return nil, err
+		}
+		if info.Mode()&fs.ModeSymlink != 0 {
+			return nil, fmt.Errorf("symlink not permitted: %s", strings.Join(parts[:i+1], "/"))
+		}
+		if i < len(parts)-1 {
+			if !info.IsDir() {
+				return nil, fmt.Errorf("path component is not a directory: %s", strings.Join(parts[:i+1], "/"))
+			}
+		} else {
+			if !info.Mode().IsRegular() {
+				return nil, fmt.Errorf("not a regular file: %s", rel)
+			}
+			leafInfo = info
+		}
+	}
+
+	f, err := os.Open(cur)
+	if err != nil {
+		return nil, err
+	}
+	fInfo, err := f.Stat()
+	if err != nil {
+		_ = f.Close()
+		return nil, err
+	}
+	if !fInfo.Mode().IsRegular() || !os.SameFile(leafInfo, fInfo) {
+		_ = f.Close()
+		return nil, fmt.Errorf("file changed or is not a regular file: %s", rel)
+	}
+	return f, nil
+}
+
 // VerifyManifest recomputes m.BundleDigest and every listed file's digest
 // against the contents on disk under root, returning a non-nil error
 // describing the first mismatch found. This is the core of "independently
@@ -101,15 +181,18 @@ func VerifyManifest(root string, m Manifest) error {
 	}
 
 	for _, f := range m.Files {
-		diskPath := filepath.Join(root, filepath.FromSlash(f.Path))
-		data, err := os.ReadFile(diskPath)
+		file, err := OpenRegularFile(root, f.Path)
 		if err != nil {
-			if os.IsNotExist(err) {
+			if errors.Is(err, os.ErrNotExist) {
 				return fmt.Errorf("bundle: file listed in manifest is missing on disk: %s", f.Path)
 			}
-			return fmt.Errorf("bundle: read %s: %w", diskPath, err)
+			return fmt.Errorf("bundle: read %s: %w", f.Path, err)
 		}
-		got := DigestBytes(data)
+		got, hashErr := DigestReader(file)
+		_ = file.Close()
+		if hashErr != nil {
+			return fmt.Errorf("bundle: hash %s: %w", f.Path, hashErr)
+		}
 		if got != f.SHA256 {
 			return fmt.Errorf("bundle: digest mismatch for %s: manifest says %s, recomputed %s", f.Path, f.SHA256, got)
 		}
@@ -119,7 +202,7 @@ func VerifyManifest(root string, m Manifest) error {
 
 // WalkFiles lists every regular file under root (used by callers building a
 // FileEntry list from a directory tree), returning paths relative to root
-// with forward slashes, sorted.
+// with forward slashes, sorted. Symlinks and non-regular files are skipped.
 func WalkFiles(root string) ([]string, error) {
 	var out []string
 	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
@@ -127,6 +210,9 @@ func WalkFiles(root string) ([]string, error) {
 			return err
 		}
 		if d.IsDir() {
+			return nil
+		}
+		if d.Type()&fs.ModeSymlink != 0 || !d.Type().IsRegular() {
 			return nil
 		}
 		rel, err := filepath.Rel(root, path)

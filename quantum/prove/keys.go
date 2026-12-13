@@ -46,9 +46,11 @@ const (
 	KeyFileCipher = "aes-256-gcm"
 
 	// defaultPBKDF2Iterations follows OWASP guidance for PBKDF2-HMAC-SHA256 while
-	// remaining practical for CLI key operations.
+	// remaining practical for CLI key operations. maxPBKDF2Iterations bounds
+	// work on untrusted key files to prevent CPU exhaustion DoS.
 	defaultPBKDF2Iterations = 310000
 	minPBKDF2Iterations     = 100000
+	maxPBKDF2Iterations     = 10_000_000
 	keyFileSaltBytes        = 32
 	keyFileAESKeyBytes      = 32
 	keyFileAADPrefix        = "quantum:v1:keyfile:"
@@ -131,9 +133,12 @@ func (kp *KeyPair) PublicBundle() PublicKeyBundle {
 	}
 }
 
-// Validate parses both public keys in b and checks that KeyID matches the
-// recomputed dual-key fingerprint.
+// Validate parses both public keys in b and checks that KeyID is non-empty and
+// matches the recomputed dual-key fingerprint.
 func (b PublicKeyBundle) Validate() error {
+	if b.KeyID == "" {
+		return errors.New("prove: key_id is empty")
+	}
 	_, _, err := parsePublicKeys(b, true)
 	return err
 }
@@ -271,11 +276,11 @@ func VerifyRotationRecord(oldPub PublicKeyBundle, rec RotationRecord, opts Verif
 	if err := rec.NewPublicKey.Validate(); err != nil {
 		return fmt.Errorf("prove: invalid new public key: %w", err)
 	}
-	if rec.OldKeyID != oldPub.KeyID {
-		return fmt.Errorf("prove: rotation old_key_id mismatch: record says %s, old key is %s", rec.OldKeyID, oldPub.KeyID)
+	if rec.OldKeyID == "" || rec.OldKeyID != oldPub.KeyID {
+		return fmt.Errorf("prove: rotation old_key_id mismatch: record says %q, old key is %s", rec.OldKeyID, oldPub.KeyID)
 	}
-	if rec.NewKeyID != rec.NewPublicKey.KeyID {
-		return fmt.Errorf("prove: rotation new_key_id mismatch: record says %s, new key is %s", rec.NewKeyID, rec.NewPublicKey.KeyID)
+	if rec.NewKeyID == "" || rec.NewKeyID != rec.NewPublicKey.KeyID {
+		return fmt.Errorf("prove: rotation new_key_id mismatch: record says %q, new key is %s", rec.NewKeyID, rec.NewPublicKey.KeyID)
 	}
 	if rec.NewPublicKey.RotatedFrom != oldPub.KeyID {
 		return fmt.Errorf("prove: new public key rotated_from %q does not match old key %q", rec.NewPublicKey.RotatedFrom, oldPub.KeyID)
@@ -394,6 +399,10 @@ func SaveEncryptedKeyFile(path string, kp *KeyPair, passphrase []byte) error {
 		return fmt.Errorf("prove: generate GCM nonce: %w", err)
 	}
 
+	// FormatVersion and KeyID are explicitly authenticated via GCM AAD.
+	// KDF, KDFIterations, and SaltB64 are cryptographically bound into the
+	// PBKDF2-derived AES-256-GCM key, and Cipher is fixed to aes-256-gcm.
+	// This AAD layout is preserved unchanged for quantum-key/v1 compatibility.
 	aad := []byte(keyFileAADPrefix + KeyFileFormatVersion + ":" + kp.KeyID)
 	ciphertext := gcm.Seal(nil, nonce, plainBytes, aad)
 
@@ -470,11 +479,17 @@ func LoadEncryptedKeyFile(path string, passphrase []byte) (*KeyPair, error) {
 	if env.FormatVersion != KeyFileFormatVersion {
 		return nil, fmt.Errorf("prove: unsupported key file format %q", env.FormatVersion)
 	}
+	if env.KeyID == "" {
+		return nil, errors.New("prove: key file key_id is empty")
+	}
 	if env.KDF != KeyFileKDF {
 		return nil, fmt.Errorf("prove: unsupported key file KDF %q", env.KDF)
 	}
 	if env.KDFIterations < minPBKDF2Iterations {
 		return nil, fmt.Errorf("prove: key file KDF iterations %d below minimum %d", env.KDFIterations, minPBKDF2Iterations)
+	}
+	if env.KDFIterations > maxPBKDF2Iterations {
+		return nil, fmt.Errorf("prove: key file KDF iterations %d exceeds maximum %d", env.KDFIterations, maxPBKDF2Iterations)
 	}
 	if env.Cipher != KeyFileCipher {
 		return nil, fmt.Errorf("prove: unsupported key file cipher %q", env.Cipher)
@@ -511,6 +526,8 @@ func LoadEncryptedKeyFile(path string, passphrase []byte) (*KeyPair, error) {
 		return nil, fmt.Errorf("prove: invalid GCM nonce length %d", len(nonce))
 	}
 
+	// FormatVersion and KeyID are authenticated via GCM AAD; KDF, KDFIterations,
+	// and SaltB64 are bound through derivedKey, and Cipher is fixed to aes-256-gcm.
 	aad := []byte(keyFileAADPrefix + env.FormatVersion + ":" + env.KeyID)
 	plainBytes, err := gcm.Open(nil, nonce, ciphertext, aad)
 	if err != nil {

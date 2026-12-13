@@ -165,18 +165,11 @@ pub struct CommonEnvelope {
 impl CommonEnvelope {
     /// Serialize the envelope to a JSON object with deterministic field order.
     pub fn to_json(&self) -> Value {
-        let mut obj = Map::new();
-        obj.insert("envelope".into(), Value::String(self.header.envelope.clone()));
-        obj.insert("product".into(), Value::String(self.header.product.as_str().into()));
-        obj.insert("format".into(), Value::String(self.header.format.clone()));
-        obj.insert("schema_version".into(), Value::String(self.header.schema_version.clone()));
-        obj.insert("digest".into(), Value::String(self.header.digest.clone()));
-        obj.insert("signature_suite".into(), Value::String(self.header.signature_suite.as_str().into()));
-        if let Some(anchor) = &self.header.anchor {
-            obj.insert("anchor".into(), anchor.clone());
+        let mut v = self.header.to_json();
+        if let Some(obj) = v.as_object_mut() {
+            obj.insert("payload".into(), self.payload.clone());
         }
-        obj.insert("payload".into(), self.payload.clone());
-        Value::Object(obj)
+        v
     }
 
     /// Parse and validate a `geometer.envelope/1` JSON object and verify that
@@ -203,7 +196,7 @@ impl CommonEnvelope {
         let schema_version = required_nonempty_str(obj, "schema_version")?.to_string();
 
         let digest = required_nonempty_str(obj, "digest")?.to_string();
-        if !is_valid_sha256_digest(&digest) {
+        if geo_contracts::Digest::parse(&digest).is_none() {
             return Err(EnvelopeError::InvalidField {
                 field: "digest",
                 detail: format!("expected sha256:<64 lowercase hex>, got {digest:?}"),
@@ -382,8 +375,14 @@ impl fmt::Display for EnvelopeError {
 
 impl std::error::Error for EnvelopeError {}
 
-/// Recursively sort all JSON object keys lexicographically so payload digest
-/// computation is invariant to object key insertion order and whitespace.
+/// Recursively sort all JSON object keys lexicographically (by UTF-8 byte order)
+/// so payload digest computation is invariant to object key insertion order and
+/// insignificant whitespace.
+///
+/// Note: numbers and strings are preserved as represented by `serde_json::Value`;
+/// cross-product envelopes use this JSON key-sorted compact serialization (rather
+/// than the `geo/2` contract-type lexical AST) so arbitrary product payloads can
+/// be wrapped without requiring product-specific schemas.
 fn canonicalize_value(value: &Value) -> Value {
     match value {
         Value::Object(map) => {
@@ -400,7 +399,8 @@ fn canonicalize_value(value: &Value) -> Value {
     }
 }
 
-/// Deterministic compact UTF-8 canonical JSON bytes for a payload value.
+/// Deterministic compact UTF-8 canonical JSON bytes for an arbitrary JSON payload
+/// value (recursively sorted object keys, no extraneous whitespace).
 pub fn canonical_json_bytes(value: &Value) -> Vec<u8> {
     let canonical = canonicalize_value(value);
     serde_json::to_vec(&canonical).expect("serde_json::Value serialization cannot fail")
@@ -624,10 +624,91 @@ fn detect_agents(obj: &Map<String, Value>, path_hint: &str) -> Option<ArtifactRo
     None
 }
 
+fn observe_agents_profile(s: &str, has_ed: &mut bool, has_pq: &mut bool) {
+    match s {
+        "geo-profile/hybrid/1" => {
+            *has_ed = true;
+            *has_pq = true;
+        }
+        "geo-profile/pq/1" => *has_pq = true,
+        "geo-profile/classical/1" => *has_ed = true,
+        _ => {}
+    }
+}
+
+fn observe_agents_suite_or_alg(s: &str, has_ed: &mut bool, has_pq: &mut bool) {
+    match s {
+        "geo-ml-dsa-65/1" | "ml-dsa-65" => *has_pq = true,
+        "geo-ed25519/1" | "ed25519" => *has_ed = true,
+        "ed25519+ml-dsa-65" => {
+            *has_ed = true;
+            *has_pq = true;
+        }
+        _ => {}
+    }
+}
+
+fn inspect_agents_suite_obj(obj: &Map<String, Value>, has_ed: &mut bool, has_pq: &mut bool) {
+    for key in ["profile", "signature_profile"] {
+        if let Some(p) = obj.get(key).and_then(Value::as_str) {
+            observe_agents_profile(p, has_ed, has_pq);
+        }
+    }
+    for key in ["suite", "algorithm"] {
+        if let Some(s) = obj.get(key).and_then(Value::as_str) {
+            observe_agents_suite_or_alg(s, has_ed, has_pq);
+        }
+    }
+    if let Some(sigs) = obj.get("signatures").and_then(Value::as_array) {
+        for sig in sigs.iter().filter_map(Value::as_object) {
+            if let Some(p) = sig.get("profile").and_then(Value::as_str) {
+                observe_agents_profile(p, has_ed, has_pq);
+            }
+            for key in ["suite", "algorithm"] {
+                if let Some(s) = sig.get(key).and_then(Value::as_str) {
+                    observe_agents_suite_or_alg(s, has_ed, has_pq);
+                }
+            }
+        }
+    }
+    if let Some(key_log) = obj.get("key_log").and_then(Value::as_array) {
+        for ev in key_log.iter().filter_map(Value::as_object) {
+            if let Some(p) = ev.get("profile").and_then(Value::as_str) {
+                observe_agents_profile(p, has_ed, has_pq);
+            }
+            if let Some(s) = ev.get("suite").and_then(Value::as_str) {
+                observe_agents_suite_or_alg(s, has_ed, has_pq);
+            }
+        }
+    }
+    if let Some(checkpoints) = obj.get("checkpoints").and_then(Value::as_array) {
+        for cp in checkpoints.iter().filter_map(Value::as_object) {
+            if let Some(p) = cp.get("profile").and_then(Value::as_str) {
+                observe_agents_profile(p, has_ed, has_pq);
+            }
+            if cp.get("sig").and_then(Value::as_str).is_some_and(|s| !s.is_empty()) {
+                *has_ed = true;
+            }
+            if let Some(sigs) = cp.get("sigs").and_then(Value::as_array) {
+                for sig in sigs.iter().filter_map(Value::as_object) {
+                    for key in ["suite", "algorithm"] {
+                        if let Some(s) = sig.get(key).and_then(Value::as_str) {
+                            observe_agents_suite_or_alg(s, has_ed, has_pq);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 fn detect_agents_suite(obj: &Map<String, Value>) -> SignatureSuite {
-    let serialized = Value::Object(obj.clone()).to_string();
-    let has_pq = serialized.contains("ml-dsa-65") || serialized.contains("geo-profile/hybrid/1") || serialized.contains("geo-profile/pq/1");
-    let has_ed = serialized.contains("ed25519") || serialized.contains("geo-profile/hybrid/1") || serialized.contains("geo-profile/classical/1") || obj.contains_key("checkpoints");
+    let mut has_ed = false;
+    let mut has_pq = false;
+    inspect_agents_suite_obj(obj, &mut has_ed, &mut has_pq);
+    if let Some(assessment) = obj.get("assessment").and_then(Value::as_object) {
+        inspect_agents_suite_obj(assessment, &mut has_ed, &mut has_pq);
+    }
     match (has_ed, has_pq) {
         (true, true) => SignatureSuite::Ed25519MlDsa65,
         (false, true) => SignatureSuite::MlDsa65,
@@ -871,17 +952,37 @@ fn required_nonempty_str<'a>(obj: &'a Map<String, Value>, field: &'static str) -
     }
 }
 
-fn is_valid_sha256_digest(s: &str) -> bool {
-    let Some(hex_part) = s.strip_prefix("sha256:") else {
-        return false;
-    };
-    hex_part.len() == 64 && hex_part.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
-}
-
 fn version_string(v: Option<&Value>) -> Option<String> {
     match v? {
         Value::String(s) if !s.is_empty() => Some(s.clone()),
         Value::Number(n) => Some(n.to_string()),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn detect_agents_suite_ignores_spoofed_body_substrings() {
+        let pack = json!({
+            "format": "geometer.evidence-pack",
+            "v": 1,
+            "tenant": "t1",
+            "entries": [{"seq": 1, "body": "mentions geo-profile/hybrid/1 and ml-dsa-65 in untrusted text"}],
+            "checkpoints": []
+        });
+        let r = detect_artifact(pack.to_string().as_bytes()).unwrap();
+        assert_eq!(r.signature_suite, Some(SignatureSuite::Ed25519));
+
+        let pq_only = json!({
+            "kind": "SystemAssessment",
+            "v": 1,
+            "signatures": [{"suite": "geo-ml-dsa-65/1", "profile": "geo-profile/pq/1"}]
+        });
+        let r2 = detect_artifact(pq_only.to_string().as_bytes()).unwrap();
+        assert_eq!(r2.signature_suite, Some(SignatureSuite::MlDsa65));
     }
 }

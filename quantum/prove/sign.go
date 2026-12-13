@@ -110,12 +110,12 @@ func VerifySignature(pub PublicKeyBundle, digest string, sig DualSignature, opts
 	if sig.Digest != digest {
 		res.Errors = append(res.Errors, fmt.Sprintf("signature digest mismatch: signature covers %q, expected %q", sig.Digest, digest))
 	}
-	if pub.KeyID != "" && sig.KeyID != "" && pub.KeyID != sig.KeyID {
-		res.Errors = append(res.Errors, fmt.Sprintf("signature key_id mismatch: signature uses %s, verification key is %s", sig.KeyID, pub.KeyID))
+	if pub.KeyID != "" && sig.KeyID != pub.KeyID {
+		res.Errors = append(res.Errors, fmt.Sprintf("signature key_id mismatch: signature uses %q, verification key is %s", sig.KeyID, pub.KeyID))
 	}
 
 	mldsaAbsent := sig.MLDSA65SigB64 == ""
-	requireMLDSAKey := !mldsaAbsent || !opts.AcceptClassicalOnly
+	requireMLDSAKey := !mldsaAbsent || !opts.AcceptClassicalOnly || sig.AlgorithmSuite != AlgorithmSuiteClassicalOnly
 
 	edPub, mldsaPub, err := parsePublicKeys(pub, requireMLDSAKey)
 	if err != nil {
@@ -126,7 +126,9 @@ func VerifySignature(pub PublicKeyBundle, digest string, sig DualSignature, opts
 	// Validate algorithm suite declaration.
 	switch sig.AlgorithmSuite {
 	case AlgorithmSuiteDual:
-		// Valid for dual signatures; if ML-DSA-65 is absent below, handled explicitly.
+		if mldsaAbsent {
+			res.Errors = append(res.Errors, fmt.Sprintf("algorithm_suite is %q but mldsa65_sig_b64 is missing (refusing downgrade)", sig.AlgorithmSuite))
+		}
 	case AlgorithmSuiteClassicalOnly:
 		if !mldsaAbsent {
 			res.Errors = append(res.Errors, fmt.Sprintf("algorithm_suite is %q but mldsa65_sig_b64 is present", sig.AlgorithmSuite))
@@ -156,14 +158,16 @@ func VerifySignature(pub PublicKeyBundle, digest string, sig DualSignature, opts
 	}
 
 	// 2. Verify ML-DSA-65 signature (required by default; optional only when
-	// absent AND AcceptClassicalOnly is set).
+	// absent, algorithm_suite is explicitly Ed25519, AND AcceptClassicalOnly is set).
 	if mldsaAbsent {
-		if opts.AcceptClassicalOnly {
+		if opts.AcceptClassicalOnly && sig.AlgorithmSuite == AlgorithmSuiteClassicalOnly {
 			res.Warnings = append(res.Warnings, ClassicalOnlyWarning)
 			res.Valid = res.Ed25519Valid && len(res.Errors) == 0
 			return res
 		}
-		res.Errors = append(res.Errors, "ML-DSA-65 signature is missing; both Ed25519 and ML-DSA-65 signatures are required by default")
+		if sig.AlgorithmSuite != AlgorithmSuiteDual {
+			res.Errors = append(res.Errors, "ML-DSA-65 signature is missing; both Ed25519 and ML-DSA-65 signatures are required by default")
+		}
 		res.Valid = false
 		return res
 	}

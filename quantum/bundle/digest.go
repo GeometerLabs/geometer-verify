@@ -3,6 +3,7 @@ package bundle
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"io"
 )
 
 // DomainPrefix is prepended to canonical bytes before hashing (ADR-0003) so
@@ -49,4 +50,24 @@ func QuantumDigestBytes(raw []byte) string {
 	h.Write([]byte(QuantumDomainPrefix))
 	h.Write(raw)
 	return hex.EncodeToString(h.Sum(nil))
+}
+
+// DigestReader streams bytes from r through SHA-256 with DomainPrefix.
+func DigestReader(r io.Reader) (string, error) {
+	h := sha256.New()
+	_, _ = h.Write([]byte(DomainPrefix))
+	if _, err := io.Copy(h, r); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
+}
+
+// QuantumDigestReader streams bytes from r through SHA-256 with QuantumDomainPrefix.
+func QuantumDigestReader(r io.Reader) (string, error) {
+	h := sha256.New()
+	_, _ = h.Write([]byte(QuantumDomainPrefix))
+	if _, err := io.Copy(h, r); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
 }

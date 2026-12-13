@@ -106,7 +106,12 @@ func runVerifyQuantumPack(packDir, trustedKeyPath string, acceptClassicalOnly, j
 			return fmt.Errorf("marshal verification report: %w", marshalErr)
 		}
 		encoded = append(encoded, '\n')
-		_, _ = out.Write(encoded)
+		if _, writeErr := out.Write(encoded); writeErr != nil {
+			if err != nil {
+				return err
+			}
+			return fmt.Errorf("write verification report: %w", writeErr)
+		}
 		if err != nil {
 			return err
 		}
@@ -187,7 +192,12 @@ func runVerifyManifestBundleJSON(bundleDir string, out io.Writer) error {
 		return fmt.Errorf("marshal verification report: %w", marshalErr)
 	}
 	encoded = append(encoded, '\n')
-	_, _ = out.Write(encoded)
+	if _, writeErr := out.Write(encoded); writeErr != nil {
+		if err != nil {
+			return err
+		}
+		return fmt.Errorf("write verification report: %w", writeErr)
+	}
 	return err
 }
 

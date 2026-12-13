@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -181,6 +182,53 @@ func TestSaveAndLoadEncryptedKeyFile(t *testing.T) {
 	}
 	if _, err := LoadEncryptedKeyFile(tamperedPath, passphrase); err == nil {
 		t.Fatal("expected tampered AAD key_id to fail decryption")
+	}
+
+	// Excessive KDFIterations (> maxPBKDF2Iterations) must fail immediately to prevent CPU DoS.
+	var dosEnv map[string]any
+	if err := json.Unmarshal(raw, &dosEnv); err != nil {
+		t.Fatalf("unmarshal key file for DoS check: %v", err)
+	}
+	dosEnv["kdf_iterations"] = maxPBKDF2Iterations + 1
+	dosRaw, err := json.MarshalIndent(dosEnv, "", "  ")
+	if err != nil {
+		t.Fatalf("marshal DoS key file: %v", err)
+	}
+	dosPath := filepath.Join(t.TempDir(), "dos.key.json")
+	if err := os.WriteFile(dosPath, dosRaw, 0o600); err != nil {
+		t.Fatalf("write DoS key file: %v", err)
+	}
+	if _, err := LoadEncryptedKeyFile(dosPath, passphrase); err == nil || !strings.Contains(err.Error(), "exceeds maximum") {
+		t.Fatalf("expected excessive kdf_iterations to fail with maximum error, got %v", err)
+	}
+}
+
+func TestValidateAndRotationRejectEmptyKeyID(t *testing.T) {
+	now := time.Date(2026, 12, 6, 12, 45, 0, 0, time.UTC)
+	oldKP, err := GenerateKeyPair("old-key", now)
+	if err != nil {
+		t.Fatalf("GenerateKeyPair: %v", err)
+	}
+	_, rec, err := RotateKeyPair(oldKP, "new-key", now.Add(time.Hour))
+	if err != nil {
+		t.Fatalf("RotateKeyPair: %v", err)
+	}
+
+	// Empty KeyID on PublicKeyBundle must fail Validate().
+	emptyPub := oldKP.PublicBundle()
+	emptyPub.KeyID = ""
+	if err := emptyPub.Validate(); err == nil {
+		t.Fatal("expected PublicKeyBundle.Validate to reject empty KeyID")
+	}
+
+	// Empty KeyID in VerifyRotationRecord (old or new) must fail.
+	if err := VerifyRotationRecord(emptyPub, rec, VerifyOptions{}); err == nil {
+		t.Fatal("expected VerifyRotationRecord to reject empty old public key KeyID")
+	}
+	badNewRec := rec
+	badNewRec.NewPublicKey.KeyID = ""
+	if err := VerifyRotationRecord(oldKP.PublicBundle(), badNewRec, VerifyOptions{}); err == nil {
+		t.Fatal("expected VerifyRotationRecord to reject empty new public key KeyID")
 	}
 }
 

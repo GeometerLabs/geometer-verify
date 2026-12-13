@@ -11,6 +11,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/GeometerLabs/geometer-verify/quantum/bundle"
 )
 
 func buildSamplePack(t *testing.T, kp *KeyPair) (string, PackManifest) {
@@ -377,4 +379,174 @@ func copyPackDir(t *testing.T, src string) string {
 		t.Fatalf("copyPackDir: %v", err)
 	}
 	return dst
+}
+
+func TestVerifyPackRejectsPathTraversalAndSymlinks(t *testing.T) {
+	now := time.Date(2026, 12, 6, 14, 30, 0, 0, time.UTC)
+	kp, err := GenerateKeyPair("pack-sec", now)
+	if err != nil {
+		t.Fatalf("GenerateKeyPair: %v", err)
+	}
+	pub := kp.PublicBundle()
+	baseDir, _ := buildSamplePack(t, kp)
+
+	// 1. Path traversal entry ("../../etc/passwd") in a signed pack_manifest.json must be rejected.
+	t.Run("path_traversal_in_manifest", func(t *testing.T) {
+		dir := copyPackDir(t, baseDir)
+		mPath := filepath.Join(dir, PackManifestFilename)
+		raw, err := os.ReadFile(mPath)
+		if err != nil {
+			t.Fatalf("read manifest: %v", err)
+		}
+		var m PackManifest
+		if err := json.Unmarshal(raw, &m); err != nil {
+			t.Fatalf("unmarshal manifest: %v", err)
+		}
+		m.Files = append(m.Files, bundle.FileEntry{
+			Path:      "../../etc/passwd",
+			SHA256:    bundle.QuantumDigestBytes([]byte("root:x:0:0")),
+			MediaType: "text/plain",
+		})
+		digest, err := computePackDigest(m)
+		if err != nil {
+			t.Fatalf("computePackDigest: %v", err)
+		}
+		m.PackDigest = digest
+		sig, err := SignDigest(kp, digest, now)
+		if err != nil {
+			t.Fatalf("SignDigest: %v", err)
+		}
+		m.Signature = &sig
+		updated, err := json.MarshalIndent(m, "", "  ")
+		if err != nil {
+			t.Fatalf("marshal manifest: %v", err)
+		}
+		if err := os.WriteFile(mPath, updated, 0o644); err != nil {
+			t.Fatalf("write manifest: %v", err)
+		}
+
+		rep, err := VerifyPack(dir, &pub, VerifyOptions{})
+		if err != nil {
+			t.Fatalf("VerifyPack unexpected I/O error: %v", err)
+		}
+		if rep.Valid {
+			t.Fatal("expected VerifyPack to reject path traversal entry in pack_manifest.json")
+		}
+		if !strings.Contains(strings.Join(rep.Errors, "; "), "invalid file path") {
+			t.Fatalf("expected invalid file path error, got %v", rep.Errors)
+		}
+	})
+
+	// 2. Listed file replaced with a symlink to identical content outside the pack dir must be rejected.
+	t.Run("symlink_listed_file", func(t *testing.T) {
+		dir := copyPackDir(t, baseDir)
+		findingsPath := filepath.Join(dir, "findings.json")
+		content, err := os.ReadFile(findingsPath)
+		if err != nil {
+			t.Fatalf("read findings.json: %v", err)
+		}
+		outside := filepath.Join(t.TempDir(), "findings-target.json")
+		if err := os.WriteFile(outside, content, 0o644); err != nil {
+			t.Fatalf("write outside target: %v", err)
+		}
+		if err := os.Remove(findingsPath); err != nil {
+			t.Fatalf("remove findings.json: %v", err)
+		}
+		if err := os.Symlink(outside, findingsPath); err != nil {
+			t.Fatalf("symlink findings.json: %v", err)
+		}
+
+		rep, err := VerifyPack(dir, &pub, VerifyOptions{})
+		if err != nil {
+			t.Fatalf("VerifyPack unexpected error: %v", err)
+		}
+		if rep.Valid {
+			t.Fatal("expected VerifyPack to reject symlinked listed file")
+		}
+		if !strings.Contains(strings.Join(rep.Errors, "; "), "symlink") {
+			t.Fatalf("expected symlink error, got %v", rep.Errors)
+		}
+	})
+
+	// 3. Parent directory component replaced with a symlink must be rejected.
+	t.Run("symlink_parent_dir", func(t *testing.T) {
+		dir := copyPackDir(t, baseDir)
+		auditPath := filepath.Join(dir, "notes", "audit.txt")
+		content, err := os.ReadFile(auditPath)
+		if err != nil {
+			t.Fatalf("read notes/audit.txt: %v", err)
+		}
+		outsideNotes := filepath.Join(t.TempDir(), "outside-notes")
+		if err := os.MkdirAll(outsideNotes, 0o755); err != nil {
+			t.Fatalf("mkdir outsideNotes: %v", err)
+		}
+		if err := os.WriteFile(filepath.Join(outsideNotes, "audit.txt"), content, 0o644); err != nil {
+			t.Fatalf("write outside audit.txt: %v", err)
+		}
+		if err := os.RemoveAll(filepath.Join(dir, "notes")); err != nil {
+			t.Fatalf("remove notes dir: %v", err)
+		}
+		if err := os.Symlink(outsideNotes, filepath.Join(dir, "notes")); err != nil {
+			t.Fatalf("symlink notes dir: %v", err)
+		}
+
+		rep, err := VerifyPack(dir, &pub, VerifyOptions{})
+		if err != nil {
+			t.Fatalf("VerifyPack unexpected error: %v", err)
+		}
+		if rep.Valid {
+			t.Fatal("expected VerifyPack to reject symlinked parent directory")
+		}
+		if !strings.Contains(strings.Join(rep.Errors, "; "), "symlink") {
+			t.Fatalf("expected symlink error, got %v", rep.Errors)
+		}
+	})
+
+	// 4. Unlisted extra symlink inside pack directory must be rejected.
+	t.Run("unlisted_symlink", func(t *testing.T) {
+		dir := copyPackDir(t, baseDir)
+		outside := filepath.Join(t.TempDir(), "secret.txt")
+		if err := os.WriteFile(outside, []byte("secret"), 0o644); err != nil {
+			t.Fatalf("write outside file: %v", err)
+		}
+		if err := os.Symlink(outside, filepath.Join(dir, "evil_link.txt")); err != nil {
+			t.Fatalf("create unlisted symlink: %v", err)
+		}
+
+		rep, err := VerifyPack(dir, &pub, VerifyOptions{})
+		if err != nil {
+			t.Fatalf("VerifyPack unexpected error: %v", err)
+		}
+		if rep.Valid {
+			t.Fatal("expected VerifyPack to reject unlisted symlink in pack directory")
+		}
+		if !strings.Contains(strings.Join(rep.Errors, "; "), "symlink") {
+			t.Fatalf("expected symlink error, got %v", rep.Errors)
+		}
+	})
+
+	// 5. Symlinked pack_manifest.json must be rejected.
+	t.Run("symlink_manifest", func(t *testing.T) {
+		dir := copyPackDir(t, baseDir)
+		mPath := filepath.Join(dir, PackManifestFilename)
+		content, err := os.ReadFile(mPath)
+		if err != nil {
+			t.Fatalf("read manifest: %v", err)
+		}
+		outside := filepath.Join(t.TempDir(), "manifest.json")
+		if err := os.WriteFile(outside, content, 0o644); err != nil {
+			t.Fatalf("write outside manifest: %v", err)
+		}
+		if err := os.Remove(mPath); err != nil {
+			t.Fatalf("remove manifest: %v", err)
+		}
+		if err := os.Symlink(outside, mPath); err != nil {
+			t.Fatalf("symlink manifest: %v", err)
+		}
+
+		rep, err := VerifyPack(dir, &pub, VerifyOptions{})
+		if err == nil || rep.Valid {
+			t.Fatalf("expected VerifyPack to reject symlinked pack_manifest.json, got rep=%+v err=%v", rep, err)
+		}
+	})
 }

@@ -8,6 +8,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
+	"io/fs"
 	"os"
 	"path"
 	"path/filepath"
@@ -257,8 +259,13 @@ func BuildPack(outDir string, in PackInput, signer *KeyPair, now time.Time) (Pac
 func VerifyPack(packDir string, trustedKey *PublicKeyBundle, opts VerifyOptions) (PackVerifyReport, error) {
 	var rep PackVerifyReport
 
-	manifestPath := filepath.Join(packDir, PackManifestFilename)
-	manifestRaw, err := os.ReadFile(manifestPath)
+	manifestFile, err := bundle.OpenRegularFile(packDir, PackManifestFilename)
+	if err != nil {
+		rep.Errors = append(rep.Errors, fmt.Sprintf("read %s: %v", PackManifestFilename, err))
+		return rep, fmt.Errorf("prove: verify pack: read %s: %w", PackManifestFilename, err)
+	}
+	manifestRaw, err := io.ReadAll(manifestFile)
+	_ = manifestFile.Close()
 	if err != nil {
 		rep.Errors = append(rep.Errors, fmt.Sprintf("read %s: %v", PackManifestFilename, err))
 		return rep, fmt.Errorf("prove: verify pack: read %s: %w", PackManifestFilename, err)
@@ -292,9 +299,13 @@ func VerifyPack(packDir string, trustedKey *PublicKeyBundle, opts VerifyOptions)
 		rep.Errors = append(rep.Errors, fmt.Sprintf("pack_digest mismatch: manifest says %s, recomputed %s", m.PackDigest, wantPackDigest))
 	}
 
-	// 2. Verify every listed file exists and matches its quantum:v1: digest.
+	// 2. Verify every listed file exists, is a regular file with no symlink
+	// components, and matches its quantum:v1: digest. Stream-hash files to keep
+	// memory usage bounded; retain only history_chain.json and
+	// history_checkpoint.json in memory for step 6.
 	expectedFiles := make(map[string]struct{}, len(m.Files))
-	fileData := make(map[string][]byte, len(m.Files))
+	var chainRaw, cpRaw []byte
+	var hasChain, hasCP bool
 	for _, f := range m.Files {
 		if err := validatePackRelPath(f.Path); err != nil {
 			rep.Errors = append(rep.Errors, fmt.Sprintf("invalid file path in manifest %q: %v", f.Path, err))
@@ -306,53 +317,101 @@ func VerifyPack(packDir string, trustedKey *PublicKeyBundle, opts VerifyOptions)
 		}
 		expectedFiles[f.Path] = struct{}{}
 
-		diskPath := filepath.Join(packDir, filepath.FromSlash(f.Path))
-		data, err := os.ReadFile(diskPath)
+		file, err := bundle.OpenRegularFile(packDir, f.Path)
 		if err != nil {
-			if os.IsNotExist(err) {
+			if errors.Is(err, os.ErrNotExist) {
 				rep.Errors = append(rep.Errors, fmt.Sprintf("file listed in manifest is missing on disk: %s", f.Path))
 			} else {
 				rep.Errors = append(rep.Errors, fmt.Sprintf("read listed file %s: %v", f.Path, err))
 			}
 			continue
 		}
-		gotDigest := bundle.QuantumDigestBytes(data)
+
+		var gotDigest string
+		var retained []byte
+		if f.Path == PackHistoryChainFilename || f.Path == PackHistoryCheckpointFilename {
+			retained, err = io.ReadAll(file)
+			_ = file.Close()
+			if err != nil {
+				rep.Errors = append(rep.Errors, fmt.Sprintf("read listed file %s: %v", f.Path, err))
+				continue
+			}
+			gotDigest = bundle.QuantumDigestBytes(retained)
+		} else {
+			gotDigest, err = bundle.QuantumDigestReader(file)
+			_ = file.Close()
+			if err != nil {
+				rep.Errors = append(rep.Errors, fmt.Sprintf("hash listed file %s: %v", f.Path, err))
+				continue
+			}
+		}
+
 		if gotDigest != f.SHA256 {
 			rep.Errors = append(rep.Errors, fmt.Sprintf("file digest mismatch for %s: manifest says %s, recomputed %s", f.Path, f.SHA256, gotDigest))
 			continue
 		}
-		fileData[f.Path] = data
+		switch f.Path {
+		case PackHistoryChainFilename:
+			chainRaw, hasChain = retained, true
+		case PackHistoryCheckpointFilename:
+			cpRaw, hasCP = retained, true
+		}
 	}
 
-	// 3. Walk disk to reject unexpected extra files.
-	diskFiles, err := bundle.WalkFiles(packDir)
-	if err != nil {
-		rep.Errors = append(rep.Errors, fmt.Sprintf("walk pack directory: %v", err))
-	} else {
-		for _, rel := range diskFiles {
-			if rel == PackManifestFilename || rel == PackPublicKeyFilename {
-				continue
-			}
-			if _, ok := expectedFiles[rel]; !ok {
-				rep.Errors = append(rep.Errors, fmt.Sprintf("unexpected extra file on disk not listed in manifest: %s", rel))
-			}
+	// 3. Walk disk to reject symlinks, non-regular files, and unexpected extra files.
+	if err := filepath.WalkDir(packDir, func(p string, d fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
 		}
+		if p == packDir {
+			return nil
+		}
+		rel, relErr := filepath.Rel(packDir, p)
+		if relErr != nil {
+			return relErr
+		}
+		relSlash := filepath.ToSlash(rel)
+		if d.Type()&fs.ModeSymlink != 0 {
+			rep.Errors = append(rep.Errors, fmt.Sprintf("symlink not permitted in pack directory: %s", relSlash))
+			return nil
+		}
+		if d.IsDir() {
+			return nil
+		}
+		if !d.Type().IsRegular() {
+			rep.Errors = append(rep.Errors, fmt.Sprintf("non-regular file not permitted in pack directory: %s", relSlash))
+			return nil
+		}
+		if relSlash == PackManifestFilename || relSlash == PackPublicKeyFilename {
+			return nil
+		}
+		if _, ok := expectedFiles[relSlash]; !ok {
+			rep.Errors = append(rep.Errors, fmt.Sprintf("unexpected extra file on disk not listed in manifest: %s", relSlash))
+		}
+		return nil
+	}); err != nil {
+		rep.Errors = append(rep.Errors, fmt.Sprintf("walk pack directory: %v", err))
 	}
 
 	// 4. Inspect optional public_key.json sidecar if present on disk.
 	var diskPubKey *PublicKeyBundle
-	pubKeyPath := filepath.Join(packDir, PackPublicKeyFilename)
-	if pubRaw, err := os.ReadFile(pubKeyPath); err == nil {
-		var parsed PublicKeyBundle
-		if err := json.Unmarshal(pubRaw, &parsed); err != nil {
-			rep.Errors = append(rep.Errors, fmt.Sprintf("parse %s: %v", PackPublicKeyFilename, err))
+	if pubFile, err := bundle.OpenRegularFile(packDir, PackPublicKeyFilename); err == nil {
+		pubRaw, readErr := io.ReadAll(pubFile)
+		_ = pubFile.Close()
+		if readErr != nil {
+			rep.Errors = append(rep.Errors, fmt.Sprintf("read %s: %v", PackPublicKeyFilename, readErr))
 		} else {
-			diskPubKey = &parsed
-			if m.PublicKey != nil && !publicKeyBundlesEqual(*m.PublicKey, parsed) {
-				rep.Errors = append(rep.Errors, fmt.Sprintf("%s does not match public_key embedded in %s", PackPublicKeyFilename, PackManifestFilename))
+			var parsed PublicKeyBundle
+			if err := json.Unmarshal(pubRaw, &parsed); err != nil {
+				rep.Errors = append(rep.Errors, fmt.Sprintf("parse %s: %v", PackPublicKeyFilename, err))
+			} else {
+				diskPubKey = &parsed
+				if m.PublicKey != nil && !publicKeyBundlesEqual(*m.PublicKey, parsed) {
+					rep.Errors = append(rep.Errors, fmt.Sprintf("%s does not match public_key embedded in %s", PackPublicKeyFilename, PackManifestFilename))
+				}
 			}
 		}
-	} else if !os.IsNotExist(err) {
+	} else if !errors.Is(err, os.ErrNotExist) {
 		rep.Errors = append(rep.Errors, fmt.Sprintf("read %s: %v", PackPublicKeyFilename, err))
 	}
 
@@ -395,8 +454,6 @@ func VerifyPack(packDir string, trustedKey *PublicKeyBundle, opts VerifyOptions)
 	}
 
 	// 6. Verify embedded history chain and/or checkpoint when present.
-	chainRaw, hasChain := fileData[PackHistoryChainFilename]
-	cpRaw, hasCP := fileData[PackHistoryCheckpointFilename]
 	if hasChain || hasCP {
 		entriesCount, err := verifyPackHistory(chainRaw, hasChain, cpRaw, hasCP, verificationKey, opts)
 		if err != nil {
@@ -498,18 +555,8 @@ func decodeHistoryFile(raw []byte) ([]ChainEntry, *Checkpoint, error) {
 }
 
 func validatePackRelPath(rel string) error {
-	if rel == "" {
-		return errors.New("empty path")
-	}
-	if strings.Contains(rel, "\\") {
-		return errors.New("path must use forward slashes")
-	}
-	if strings.HasPrefix(rel, "/") {
-		return errors.New("path must be relative")
-	}
-	cleaned := path.Clean(rel)
-	if cleaned != rel || cleaned == "." || cleaned == ".." || strings.HasPrefix(cleaned, "../") {
-		return errors.New("path must be clean and must not traverse parent directories")
+	if err := bundle.ValidateRelPath(rel); err != nil {
+		return err
 	}
 	if rel == PackManifestFilename || rel == PackPublicKeyFilename {
 		return fmt.Errorf("reserved pack metadata filename %q", rel)

@@ -1,4 +1,5 @@
-//! Standalone evidence verifier.
+//! Standalone evidence verifier (plan R16, architecture 20, qualification Q64
+//! and Q65).
 //!
 //! Input: an exported [`EvidencePack`] and zero or more trusted [`Anchor`]s
 //! (signed checkpoints the person kept somewhere the store's owner cannot
@@ -22,17 +23,17 @@
 //! effect happened outside the record, or that an explanation was the real
 //! reason. The derived views in a pack (actions, coverage) are ignored here.
 //!
-//! Assessment certificates are checked by
+//! Assessment certificates (plan 10.3, ADR-0046) are checked by
 //! [`assessment::verify`]: canonical form, content id, validation, signatures
 //! against keys the reader trusts, bindings, evidence digests, required
 //! payloads, anchor coverage (through [`verify_pack`]), status and expiry,
 //! each reported apart.
 //!
 //! This crate depends only on the contract records, sha2, ed25519 verification
-//! and hex. Geometer's own ledger writer (part of the closed product) uses the
-//! primitives below, so there is one definition of every hash and signed message;
-//! the verifier is a separate binary with no host, database, runtime or network
-//! code, not a second implementation.
+//! and hex. The ledger writer (`geo-evidence`) uses the primitives below, so
+//! there is one definition of every hash and signed message; the verifier is a
+//! separate binary with no host, database, runtime or network code, not a
+//! second implementation.
 
 pub mod assessment;
 pub mod envelope;
@@ -57,7 +58,10 @@ fn zero() -> Digest {
 }
 
 fn domain_hash(domain: &[u8], bytes: &[u8]) -> Digest {
-    Digest::of(&[domain, bytes].concat())
+    let mut h = sha2::Sha256::new();
+    h.update(domain);
+    h.update(bytes);
+    Digest::parse(&format!("sha256:{}", hex::encode(h.finalize()))).expect("sha256 digest")
 }
 
 /// The hash of an entry: sha256 of `geo-ledger/1\n` and the canonical bytes
@@ -257,7 +261,7 @@ pub fn check_key_log(events: &[KeyEvent]) -> KeyLog {
             bad(&mut log, format!("key log event {seq} was edited"));
             return log;
         }
-        // Each signature is checked under its signer's registered suite; an
+        // Each signature is checked under its signer's registered suite (C4); an
         // ed25519 signer uses the original key-event message.
         let signed_by = |log: &KeyLog, k: &str, need_active: bool| -> bool {
             e.sigs.iter().any(|s| {
@@ -418,7 +422,8 @@ pub fn verify_pack_with(pack: &EvidencePack, anchors: &[Anchor], policy: &suite:
     let mut hashes: BTreeMap<u64, Digest> = BTreeMap::new();
     // Start of the unbroken run each entry belongs to.
     let mut run_start: BTreeMap<u64, u64> = BTreeMap::new();
-    let mut expected = pack.from_seq;
+    let mut expected: Option<u64> = Some(pack.from_seq);
+    let mut last: u64 = pack.from_seq.saturating_sub(1);
     let mut prev_hash = pack.base_prev.clone();
     let mut prev_known = true;
     let mut cur_run = pack.from_seq;
@@ -440,23 +445,34 @@ pub fn verify_pack_with(pack: &EvidencePack, anchors: &[Anchor], policy: &suite:
         if entry_hash(e) != e.hash {
             inv.push(Finding::new("edited", Some(e.seq), "the entry's contents do not match its hash: it was edited"));
         }
-        if e.seq != expected {
-            if e.seq > expected && declared_gap(&pack.gaps, expected, e.seq - 1) {
+        match expected {
+            Some(exp) if e.seq == exp => {}
+            Some(exp) if e.seq > exp && declared_gap(&pack.gaps, exp, e.seq - 1) => {
                 inc.push(Finding::new(
                     "missing_range",
-                    Some(expected),
-                    format!("entries {expected} to {} are missing (storage loss declared in the pack)", e.seq - 1),
+                    Some(exp),
+                    format!("entries {exp} to {} are missing (storage loss declared in the pack)", e.seq - 1),
                 ));
                 prev_known = false;
                 cur_run = e.seq;
-            } else {
+            }
+            Some(exp) => {
                 inv.push(Finding::new(
                     "sequence",
                     Some(e.seq),
                     format!(
-                        "expected entry {expected} but found {}: entries were deleted, repeated or reordered",
+                        "expected entry {exp} but found {}: entries were deleted, repeated or reordered",
                         e.seq
                     ),
+                ));
+                prev_known = false;
+                cur_run = e.seq;
+            }
+            None => {
+                inv.push(Finding::new(
+                    "sequence",
+                    Some(e.seq),
+                    "entry follows maximum sequence number u64::MAX: sequence overflow",
                 ));
                 prev_known = false;
                 cur_run = e.seq;
@@ -493,15 +509,18 @@ pub fn verify_pack_with(pack: &EvidencePack, anchors: &[Anchor], policy: &suite:
         run_start.insert(e.seq, cur_run);
         prev_hash = Some(e.hash.clone());
         prev_known = true;
-        expected = e.seq + 1;
+        last = e.seq;
+        expected = e.seq.checked_add(1);
     }
-    let last = expected.saturating_sub(1);
     if n > 0 && pack.to_seq != last {
-        if pack.to_seq > last && declared_gap(&pack.gaps, last + 1, pack.to_seq) {
+        if let Some(next_seq) = last.checked_add(1)
+            && pack.to_seq > last
+            && declared_gap(&pack.gaps, next_seq, pack.to_seq)
+        {
             inc.push(Finding::new(
                 "missing_tail",
-                Some(last + 1),
-                format!("entries {} to {} are missing (declared)", last + 1, pack.to_seq),
+                Some(next_seq),
+                format!("entries {next_seq} to {} are missing (declared)", pack.to_seq),
             ));
         } else {
             inv.push(Finding::new(
@@ -536,7 +555,7 @@ pub fn verify_pack_with(pack: &EvidencePack, anchors: &[Anchor], policy: &suite:
             inv.push(Finding::new("tenant", Some(c.seq), "a checkpoint belongs to another tenant"));
             continue;
         }
-        // Signatures under the suites the key log's profile requires; a classical checkpoint is checked as before.
+        // Signatures under the suites the key log's profile requires (C4); a classical checkpoint is checked as before.
         let signers = match suite::checkpoint_signers(&kl, c, None, policy) {
             Ok(s) => s,
             Err(r) => {
@@ -578,11 +597,13 @@ pub fn verify_pack_with(pack: &EvidencePack, anchors: &[Anchor], policy: &suite:
                 Some(c.seq),
                 "a signed checkpoint disagrees with the entry it covers: the history changed after it was signed",
             )),
-            None if c.seq > last && !declared_gap(&pack.gaps, last + 1, c.seq) => inv.push(Finding::new(
-                "truncated",
-                Some(c.seq),
-                "a signed checkpoint shows entries that the pack does not have: the tail was cut",
-            )),
+            None if c.seq > last && last.checked_add(1).is_some_and(|next| !declared_gap(&pack.gaps, next, c.seq)) => {
+                inv.push(Finding::new(
+                    "truncated",
+                    Some(c.seq),
+                    "a signed checkpoint shows entries that the pack does not have: the tail was cut",
+                ))
+            }
             _ => {}
         }
     }
@@ -694,8 +715,8 @@ pub fn verify_pack_with(pack: &EvidencePack, anchors: &[Anchor], policy: &suite:
         good_anchors.push(a);
     }
 
-    // Tie the chain to the anchors.
-    let mut verified: Option<(u64, u64)> = None;
+    // Tie the chain to the anchors, collecting verified runs independently of anchor order.
+    let mut verified_ranges: Vec<(u64, u64)> = vec![];
     for a in &good_anchors {
         let c = &a.checkpoint;
         if let Some(h) = hashes.get(&c.seq) {
@@ -707,14 +728,10 @@ pub fn verify_pack_with(pack: &EvidencePack, anchors: &[Anchor], policy: &suite:
                 ));
             } else {
                 let start = run_start.get(&c.seq).copied().unwrap_or(c.seq);
-                verified = Some(match verified {
-                    Some((s, e)) if s == start || e >= c.seq => (s.min(start), e.max(c.seq)),
-                    Some((s, e)) if e > c.seq => (s, e),
-                    _ => (start, c.seq),
-                });
+                verified_ranges.push((start, c.seq));
             }
         } else if c.seq > last {
-            if declared_gap(&pack.gaps, last + 1, c.seq) {
+            if last.checked_add(1).is_some_and(|next| declared_gap(&pack.gaps, next, c.seq)) {
                 inc.push(Finding::new(
                     "missing_tail",
                     Some(c.seq),
@@ -727,7 +744,7 @@ pub fn verify_pack_with(pack: &EvidencePack, anchors: &[Anchor], policy: &suite:
                     format!("your saved anchor is at entry {} but the pack ends at {last}: the tail was cut", c.seq),
                 ));
             }
-        } else if pack.from_seq > 0 && c.seq + 1 == pack.from_seq {
+        } else if pack.from_seq > 0 && c.seq.checked_add(1) == Some(pack.from_seq) {
             if pack.base_prev.as_ref() != Some(&c.head) {
                 inv.push(Finding::new(
                     "anchor_mismatch",
@@ -749,6 +766,16 @@ pub fn verify_pack_with(pack: &EvidencePack, anchors: &[Anchor], policy: &suite:
             ));
         }
     }
+    // Sort and merge only overlapping or contiguous runs (never bridging an unanchored gap).
+    verified_ranges.sort_unstable();
+    let mut merged_verified: Vec<(u64, u64)> = vec![];
+    for (s, e) in verified_ranges {
+        match merged_verified.last_mut() {
+            Some(prev) if s <= prev.1.saturating_add(1) => prev.1 = prev.1.max(e),
+            _ => merged_verified.push((s, e)),
+        }
+    }
+    let verified: Option<(u64, u64)> = merged_verified.last().copied();
     if good_anchors.is_empty() {
         notes.push(Finding::new(
             "no_anchor",
@@ -761,13 +788,13 @@ pub fn verify_pack_with(pack: &EvidencePack, anchors: &[Anchor], policy: &suite:
         ));
     }
 
-    // Unverifiable: every entry outside the verified range.
+    // Unverifiable: every entry outside every verified interval.
     let mut unverifiable: Vec<(u64, u64)> = vec![];
     for e in &pack.entries {
-        let covered = verified.is_some_and(|(s, t)| e.seq >= s && e.seq <= t);
+        let covered = merged_verified.iter().any(|&(s, t)| e.seq >= s && e.seq <= t);
         if !covered {
             match unverifiable.last_mut() {
-                Some(r) if r.1 + 1 == e.seq => r.1 = e.seq,
+                Some(r) if r.1.checked_add(1) == Some(e.seq) => r.1 = e.seq,
                 _ => unverifiable.push((e.seq, e.seq)),
             }
         }
@@ -831,4 +858,131 @@ pub fn verify_bytes_with(pack: &[u8], anchors: &[Vec<u8>], policy: &suite::Polic
         a.push(Anchor::decode(b).map_err(|e| format!("anchor {}: not an anchor file: {e}", i + 1))?);
     }
     Ok(verify_pack_with(&pack, &a, policy))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ed25519_dalek::{Signer, SigningKey};
+    use geo_contracts::{CoverageView, KeySig};
+
+    #[test]
+    fn disjoint_anchors_are_order_independent_and_never_cover_unanchored_gap() {
+        let sk = SigningKey::from_bytes(&[7u8; 32]);
+        let pk_hex = hex::encode(sk.verifying_key().to_bytes());
+        let kid = key_id_of(&pk_hex).unwrap();
+        let tenant = Id::new("t1").unwrap();
+
+        let mut ke = KeyEvent {
+            v: 1,
+            seq: 1,
+            prev: None,
+            kind: KeyEventKind::Genesis,
+            key: kid.clone(),
+            public_key: Some(pk_hex.clone()),
+            target: None,
+            compromised: false,
+            at_ms: 1,
+            note: "init".into(),
+            sigs: vec![],
+            hash: zero(),
+            suite: None,
+            profile: None,
+        };
+        ke.hash = key_event_hash(&ke);
+        let ksig = hex::encode(sk.sign(&key_event_message(&ke)).to_bytes());
+        ke.sigs.push(KeySig { key: kid.clone(), sig: ksig });
+
+        let make_entry = |seq: u64, prev: Option<Digest>| -> LedgerEntry {
+            let mut e = LedgerEntry {
+                v: 1,
+                seq,
+                tenant: tenant.clone(),
+                at_ms: seq * 10,
+                kind: EvidenceKind::ObservedFact,
+                subject: "subj".into(),
+                prev,
+                body_type: "test".into(),
+                body: format!("{{\"n\":{seq}}}"),
+                payload: None,
+                links: vec![],
+                hash: zero(),
+            };
+            e.hash = entry_hash(&e);
+            e
+        };
+
+        // Run 1: entries 1..=2 (anchored at 2).
+        // Unanchored gap: entries 3..=4 (broken link at 3, no anchor).
+        // Run 3: entries 5..=6 (broken link at 5, anchored at 6).
+        let e1 = make_entry(1, None);
+        let e2 = make_entry(2, Some(e1.hash.clone()));
+        let e3 = make_entry(3, Some(zero()));
+        let e4 = make_entry(4, Some(e3.hash.clone()));
+        let e5 = make_entry(5, Some(zero()));
+        let e6 = make_entry(6, Some(e5.hash.clone()));
+
+        let make_anchor = |entry: &LedgerEntry| -> Anchor {
+            let mut c = Checkpoint {
+                v: 1,
+                tenant: tenant.clone(),
+                seq: entry.seq,
+                head: entry.hash.clone(),
+                count: entry.seq,
+                at_ms: 100,
+                key: kid.clone(),
+                key_log_seq: 1,
+                sig: String::new(),
+                profile: None,
+                sigs: None,
+            };
+            c.sig = hex::encode(sk.sign(&checkpoint_message(&c)).to_bytes());
+            Anchor {
+                v: 1,
+                checkpoint: c,
+                public_key: pk_hex.clone(),
+                key_log_head: Some(ke.hash.clone()),
+                note: String::new(),
+                keys: None,
+            }
+        };
+
+        let a_early = make_anchor(&e2);
+        let a_late = make_anchor(&e6);
+
+        let pack = EvidencePack {
+            format: PACK_FORMAT.into(),
+            v: VERSION,
+            tenant,
+            ledger: "test-ledger".into(),
+            generated_ms: 200,
+            from_seq: 1,
+            to_seq: 6,
+            base_prev: None,
+            entries: vec![e1, e2, e3, e4, e5, e6],
+            checkpoints: vec![],
+            key_log: vec![ke],
+            gaps: vec![],
+            actions: vec![],
+            coverage: CoverageView {
+                evaluated_rules: vec![],
+                unexercised_rules: vec![],
+                monitor_only_rules: vec![],
+                unsupported: vec![],
+                missing_receipts: vec![],
+                unavailable_payloads: vec![],
+                notes: vec![],
+            },
+            notes: vec![],
+        };
+
+        let r_fwd = verify_pack(&pack, &[a_early.clone(), a_late.clone()]);
+        let r_rev = verify_pack(&pack, &[a_late, a_early]);
+
+        // Both orders must agree identically and must NEVER cover the unanchored gap (3, 4).
+        assert_eq!(r_fwd.verified, r_rev.verified);
+        assert_eq!(r_fwd.verified, Some((5, 6)));
+        assert_eq!(r_fwd.unverifiable, vec![(3, 4)]);
+        assert_eq!(r_rev.unverifiable, vec![(3, 4)]);
+    }
 }

@@ -1,3 +1,3 @@
 module github.com/GeometerLabs/geometer-verify/quantum
 
-go 1.25
+go 1.27

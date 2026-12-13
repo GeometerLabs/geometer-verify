@@ -14,7 +14,7 @@
 //! key you trust or (with `--require-profile`) not signed with every suite the
 //! profile needs, 2 (only with `--require-current`) it may no longer apply,
 //! 64 bad usage.
-
+//!
 //! `geo-verify inspect <path> [--json]` inspects either a wrapped
 //! `geometer.envelope/1` document (validating its header and payload SHA-256
 //! digest) or an unwrapped artifact from any Geometer product and prints the
@@ -106,6 +106,28 @@ fn main() {
 
 fn read(p: &Path) -> Vec<u8> {
     std::fs::read(p).unwrap_or_else(|e| die(&format!("{}: {e}", p.display())))
+}
+
+/// Read a relative file inside an assessment bundle directory, rejecting any path traversal
+/// or symlink component so an untrusted bundle cannot read files outside its directory.
+fn read_confined_bundle_file(dir: &Path, rel: &str) -> Option<Vec<u8>> {
+    if !geo_verify::assessment::safe_path(rel) {
+        return None;
+    }
+    let canon_dir = dir.canonicalize().ok()?;
+    let mut cur = canon_dir.clone();
+    for part in rel.split('/') {
+        cur.push(part);
+        let meta = std::fs::symlink_metadata(&cur).ok()?;
+        if meta.file_type().is_symlink() {
+            return None;
+        }
+    }
+    let canon_file = cur.canonicalize().ok()?;
+    if !canon_file.starts_with(&canon_dir) || canon_file == canon_dir {
+        return None;
+    }
+    std::fs::read(&canon_file).ok()
 }
 
 /// A key log as the key store writes it (one event per line) or as a JSON list.
@@ -201,7 +223,8 @@ fn assessment(args: Vec<String>) -> ! {
             }
             "--max-status-age" => {
                 let v = need(&mut it, "--max-status-age");
-                max_age = Some(v.parse::<u64>().unwrap_or_else(|_| ausage("--max-status-age needs seconds")) * 1000);
+                let secs = v.parse::<u64>().unwrap_or_else(|_| ausage("--max-status-age needs seconds"));
+                max_age = Some(secs.checked_mul(1000).unwrap_or_else(|| ausage("--max-status-age is too large")));
             }
             "--now" => {
                 now = Some(need(&mut it, "--now").parse().unwrap_or_else(|_| ausage("--now needs milliseconds")))
@@ -220,14 +243,17 @@ fn assessment(args: Vec<String>) -> ! {
     let (dir, file) = if target.is_dir() {
         (target.clone(), target.join("bundle.json"))
     } else {
-        (target.parent().map(Path::to_path_buf).unwrap_or_default(), target.clone())
+        (
+            target.parent().filter(|p| !p.as_os_str().is_empty()).map(Path::to_path_buf).unwrap_or_else(|| PathBuf::from(".")),
+            target.clone(),
+        )
     };
     let bundle =
         geo_verify::assessment::read_bundle(&read(&file)).unwrap_or_else(|e| die(&format!("{}: {e}", file.display())));
     let mut files: BTreeMap<String, Option<Vec<u8>>> = BTreeMap::new();
     for f in &bundle.files {
         if let Some(p) = &f.path {
-            let bytes = geo_verify::assessment::safe_path(p).then(|| std::fs::read(dir.join(p)).ok()).flatten();
+            let bytes = read_confined_bundle_file(&dir, p);
             files.insert(p.clone(), bytes);
         }
     }

@@ -15,7 +15,7 @@ Everything in this folder is licensed under the Apache License, Version 2.0 (see
 
 ## Build and test
 
-Requires Go 1.25 or newer. No external packages or network access are required.
+Requires Go 1.27 or newer (for standard-library `crypto/mldsa` FIPS 204 ML-DSA-65 support). No external packages or network access are required.
 
 ```sh
 cd quantum
