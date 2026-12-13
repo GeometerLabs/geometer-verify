@@ -1,0 +1,5 @@
+# Labelled corpus OpenSSL configuration
+[system_default_sect]
+MinProtocol = TLSv1.2
+Groups = X25519MLKEM768:X25519:P-256
+SignatureAlgorithms = ML-DSA-65:ECDSA+SHA256

@@ -1,0 +1,1029 @@
+{
+  "algorithms": [
+    {
+      "id": "kex/rsa-key-transport",
+      "family": "rsa",
+      "primitive": "kex",
+      "names": ["RSA-KEX", "TLS_RSA", "RSA_KEY_TRANSPORT", "rsa-key-exchange"],
+      "oids": ["1.2.840.113549.1.1.1"],
+      "codepoints": {},
+      "nist_quantum_level": 0,
+      "quantum": [
+        { "from": "2000-01-01", "value": "vulnerable", "basis": "published", "source": "nist-ir-8547" }
+      ],
+      "classical": [
+        { "from": "2000-01-01", "to": "2018-08-01", "value": "acceptable", "basis": "published", "source": "rfc-8446" },
+        { "from": "2018-08-01", "value": "deprecated", "basis": "published", "source": "rfc-8446" }
+      ],
+      "replaces": [],
+      "notes": "Static RSA key transport lacks forward secrecy and is broken by Shor's algorithm; removed in TLS 1.3."
+    },
+    {
+      "id": "kex/dh-1024",
+      "family": "dh",
+      "primitive": "kex",
+      "names": ["DH-1024", "DHE-1024", "diffie-hellman-group1-sha1", "diffie-hellman-group14-sha1", "modp1024"],
+      "oids": [],
+      "codepoints": {
+        "ssh_kex": ["diffie-hellman-group1-sha1"]
+      },
+      "nist_quantum_level": 0,
+      "quantum": [
+        { "from": "2000-01-01", "to": "2014-01-01", "value": "vulnerable", "basis": "published", "source": "nist-sp-800-131a" },
+        { "from": "2014-01-01", "value": "weak-now", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "classical": [
+        { "from": "2000-01-01", "to": "2014-01-01", "value": "legacy", "basis": "published", "source": "nist-sp-800-131a" },
+        { "from": "2014-01-01", "value": "weak-now", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": [],
+      "notes": "1024-bit finite-field DH is classically weak (Logjam) and broken by Shor's algorithm."
+    },
+    {
+      "id": "kex/dh-2048",
+      "family": "dh",
+      "primitive": "kex",
+      "names": ["DH-2048", "DHE-2048", "ffdhe2048", "diffie-hellman-group14-sha256", "diffie-hellman-group-exchange-sha256", "diffie-hellman-group16-sha512", "diffie-hellman-group18-sha512"],
+      "oids": ["1.2.840.113549.1.3.1"],
+      "codepoints": {
+        "tls_group": [256, 257, 258],
+        "ssh_kex": ["diffie-hellman-group14-sha256", "diffie-hellman-group-exchange-sha256", "diffie-hellman-group16-sha512", "diffie-hellman-group18-sha512"]
+      },
+      "nist_quantum_level": 0,
+      "quantum": [
+        { "from": "2000-01-01", "value": "vulnerable", "basis": "published", "source": "nist-ir-8547" }
+      ],
+      "classical": [
+        { "from": "2000-01-01", "value": "acceptable", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": [],
+      "notes": "Finite-field Diffie-Hellman is broken by Shor's algorithm; replace with hybrid ML-KEM key exchange."
+    },
+    {
+      "id": "kex/ecdh-p256",
+      "family": "ecdh",
+      "primitive": "kex",
+      "names": ["ECDH-P256", "ECDHE-P256", "P-256", "P256", "secp256r1", "prime256v1", "CurveP256", "ecdh-sha2-nistp256"],
+      "oids": ["1.2.840.10045.3.1.7"],
+      "codepoints": {
+        "tls_group": [23],
+        "ssh_kex": ["ecdh-sha2-nistp256"]
+      },
+      "nist_quantum_level": 0,
+      "quantum": [
+        { "from": "2000-01-01", "value": "vulnerable", "basis": "published", "source": "nist-ir-8547" }
+      ],
+      "classical": [
+        { "from": "2000-01-01", "value": "strong", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": [],
+      "notes": "Classical ECDH on NIST P-256 is broken by Shor's algorithm; upgrade to X25519MLKEM768 or SecP256r1MLKEM768."
+    },
+    {
+      "id": "kex/ecdh-p384",
+      "family": "ecdh",
+      "primitive": "kex",
+      "names": ["ECDH-P384", "ECDHE-P384", "P-384", "P384", "secp384r1", "CurveP384", "ecdh-sha2-nistp384"],
+      "oids": ["1.3.132.0.34"],
+      "codepoints": {
+        "tls_group": [24],
+        "ssh_kex": ["ecdh-sha2-nistp384"]
+      },
+      "nist_quantum_level": 0,
+      "quantum": [
+        { "from": "2000-01-01", "value": "vulnerable", "basis": "published", "source": "nist-ir-8547" }
+      ],
+      "classical": [
+        { "from": "2000-01-01", "value": "strong", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": [],
+      "notes": "Classical ECDH on NIST P-384 is broken by Shor's algorithm; upgrade to SecP384r1MLKEM1024."
+    },
+    {
+      "id": "kex/ecdh-p521",
+      "family": "ecdh",
+      "primitive": "kex",
+      "names": ["ECDH-P521", "ECDHE-P521", "P-521", "P521", "secp521r1", "CurveP521", "ecdh-sha2-nistp521"],
+      "oids": ["1.3.132.0.35"],
+      "codepoints": {
+        "tls_group": [25],
+        "ssh_kex": ["ecdh-sha2-nistp521"]
+      },
+      "nist_quantum_level": 0,
+      "quantum": [
+        { "from": "2000-01-01", "value": "vulnerable", "basis": "published", "source": "nist-ir-8547" }
+      ],
+      "classical": [
+        { "from": "2000-01-01", "value": "strong", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": [],
+      "notes": "Classical ECDH on NIST P-521 is broken by Shor's algorithm."
+    },
+    {
+      "id": "kex/x25519",
+      "family": "ecdh",
+      "primitive": "kex",
+      "names": ["X25519", "x25519", "curve25519-sha256", "curve25519-sha256@libssh.org"],
+      "oids": ["1.3.101.110"],
+      "codepoints": {
+        "tls_group": [29],
+        "ssh_kex": ["curve25519-sha256", "curve25519-sha256@libssh.org"]
+      },
+      "nist_quantum_level": 0,
+      "quantum": [
+        { "from": "2006-01-01", "value": "vulnerable", "basis": "published", "source": "nist-ir-8547" }
+      ],
+      "classical": [
+        { "from": "2006-01-01", "value": "strong", "basis": "published", "source": "rfc-8446" }
+      ],
+      "replaces": [],
+      "notes": "Classical X25519 ECDH is broken by Shor's algorithm; upgrade to X25519MLKEM768 (TLS) or mlkem768x25519-sha256 (SSH)."
+    },
+    {
+      "id": "kex/x448",
+      "family": "ecdh",
+      "primitive": "kex",
+      "names": ["X448", "x448"],
+      "oids": ["1.3.101.111"],
+      "codepoints": {
+        "tls_group": [30]
+      },
+      "nist_quantum_level": 0,
+      "quantum": [
+        { "from": "2016-01-01", "value": "vulnerable", "basis": "published", "source": "nist-ir-8547" }
+      ],
+      "classical": [
+        { "from": "2016-01-01", "value": "strong", "basis": "published", "source": "rfc-8446" }
+      ],
+      "replaces": [],
+      "notes": "Classical X448 ECDH is broken by Shor's algorithm."
+    },
+    {
+      "id": "kem/ml-kem-512",
+      "family": "ml-kem",
+      "primitive": "kem",
+      "names": ["ML-KEM-512", "MLKEM512", "mlkem512", "Kyber512"],
+      "oids": ["2.16.840.1.101.3.4.4.1"],
+      "codepoints": {
+        "tls_group": [512]
+      },
+      "nist_quantum_level": 1,
+      "quantum": [
+        { "from": "2022-07-05", "to": "2024-08-13", "value": "pending", "basis": "published", "source": "nist-pqc-round4" },
+        { "from": "2024-08-13", "value": "safe", "basis": "published", "source": "fips-203" }
+      ],
+      "classical": [
+        { "from": "2022-07-05", "value": "strong", "basis": "published", "source": "fips-203" }
+      ],
+      "replaces": ["kex/ecdh-p256", "kex/x25519"],
+      "notes": "NIST FIPS 203 ML-KEM-512 (Category 1). ML-KEM-768 is recommended for general use."
+    },
+    {
+      "id": "kem/ml-kem-768",
+      "family": "ml-kem",
+      "primitive": "kem",
+      "names": ["ML-KEM-768", "MLKEM768", "mlkem768", "Kyber768", "ML-KEM"],
+      "oids": ["2.16.840.1.101.3.4.4.2"],
+      "codepoints": {
+        "tls_group": [513]
+      },
+      "nist_quantum_level": 3,
+      "quantum": [
+        { "from": "2022-07-05", "to": "2024-08-13", "value": "pending", "basis": "published", "source": "nist-pqc-round4" },
+        { "from": "2024-08-13", "value": "safe", "basis": "published", "source": "fips-203" }
+      ],
+      "classical": [
+        { "from": "2022-07-05", "value": "strong", "basis": "published", "source": "fips-203" }
+      ],
+      "replaces": ["kex/ecdh-p256", "kex/x25519"],
+      "notes": "NIST FIPS 203 ML-KEM-768 (Category 3). Recommended default KEM; use in hybrid groups for TLS during transition."
+    },
+    {
+      "id": "kem/ml-kem-1024",
+      "family": "ml-kem",
+      "primitive": "kem",
+      "names": ["ML-KEM-1024", "MLKEM1024", "mlkem1024", "Kyber1024"],
+      "oids": ["2.16.840.1.101.3.4.4.3"],
+      "codepoints": {
+        "tls_group": [514]
+      },
+      "nist_quantum_level": 5,
+      "quantum": [
+        { "from": "2022-07-05", "to": "2024-08-13", "value": "pending", "basis": "published", "source": "nist-pqc-round4" },
+        { "from": "2024-08-13", "value": "safe", "basis": "published", "source": "fips-203" }
+      ],
+      "classical": [
+        { "from": "2022-07-05", "value": "strong", "basis": "published", "source": "fips-203" }
+      ],
+      "replaces": ["kex/ecdh-p384", "kex/ecdh-p521", "kex/x448"],
+      "notes": "NIST FIPS 203 ML-KEM-1024 (Category 5) for high-assurance and long-lived confidentiality."
+    },
+    {
+      "id": "hybrid/x25519-mlkem768",
+      "family": "ml-kem-hybrid",
+      "primitive": "kem",
+      "names": ["X25519MLKEM768", "x25519_mlkem768", "X25519+ML-KEM-768", "X25519MLKEM768"],
+      "oids": [],
+      "codepoints": {
+        "tls_group": [4588]
+      },
+      "nist_quantum_level": 3,
+      "quantum": [
+        { "from": "2024-08-13", "value": "hybrid", "basis": "observed", "source": "go-1.27-stdlib" }
+      ],
+      "classical": [
+        { "from": "2024-08-13", "value": "strong", "basis": "published", "source": "ietf-tls-ecdhe-mlkem" }
+      ],
+      "replaces": ["kex/x25519", "kex/ecdh-p256"],
+      "notes": "TLS 1.3 hybrid named group X25519MLKEM768 (IANA codepoint 4588 / 0x11EC)."
+    },
+    {
+      "id": "hybrid/p256-mlkem768",
+      "family": "ml-kem-hybrid",
+      "primitive": "kem",
+      "names": ["SecP256r1MLKEM768", "P256MLKEM768", "secp256r1_mlkem768", "P-256+ML-KEM-768"],
+      "oids": [],
+      "codepoints": {
+        "tls_group": [4587]
+      },
+      "nist_quantum_level": 3,
+      "quantum": [
+        { "from": "2024-08-13", "value": "hybrid", "basis": "observed", "source": "go-1.27-stdlib" }
+      ],
+      "classical": [
+        { "from": "2024-08-13", "value": "strong", "basis": "published", "source": "ietf-tls-ecdhe-mlkem" }
+      ],
+      "replaces": ["kex/ecdh-p256"],
+      "notes": "TLS 1.3 hybrid named group SecP256r1MLKEM768 (IANA codepoint 4587 / 0x11EB)."
+    },
+    {
+      "id": "hybrid/p384-mlkem1024",
+      "family": "ml-kem-hybrid",
+      "primitive": "kem",
+      "names": ["SecP384r1MLKEM1024", "P384MLKEM1024", "secp384r1_mlkem1024", "P-384+ML-KEM-1024"],
+      "oids": [],
+      "codepoints": {
+        "tls_group": [4589]
+      },
+      "nist_quantum_level": 5,
+      "quantum": [
+        { "from": "2024-08-13", "value": "hybrid", "basis": "observed", "source": "go-1.27-stdlib" }
+      ],
+      "classical": [
+        { "from": "2024-08-13", "value": "strong", "basis": "published", "source": "ietf-tls-ecdhe-mlkem" }
+      ],
+      "replaces": ["kex/ecdh-p384"],
+      "notes": "TLS 1.3 hybrid named group SecP384r1MLKEM1024 (IANA codepoint 4589 / 0x11ED)."
+    },
+    {
+      "id": "hybrid/ssh-mlkem768-x25519",
+      "family": "ml-kem-hybrid",
+      "primitive": "kem",
+      "names": ["mlkem768x25519-sha256"],
+      "oids": [],
+      "codepoints": {
+        "ssh_kex": ["mlkem768x25519-sha256"]
+      },
+      "nist_quantum_level": 3,
+      "quantum": [
+        { "from": "2024-09-19", "value": "hybrid", "basis": "observed", "source": "openssh-9.9" }
+      ],
+      "classical": [
+        { "from": "2024-09-19", "value": "strong", "basis": "published", "source": "ietf-ssh-mlkem-hybrid" }
+      ],
+      "replaces": ["kex/x25519", "kex/ecdh-p256", "kex/dh-2048"],
+      "notes": "SSH hybrid post-quantum key exchange combining ML-KEM-768 and X25519 (OpenSSH 9.9+)."
+    },
+    {
+      "id": "hybrid/ssh-sntrup761-x25519",
+      "family": "ntru-hybrid",
+      "primitive": "kem",
+      "names": ["sntrup761x25519-sha512", "sntrup761x25519-sha512@openssh.com"],
+      "oids": [],
+      "codepoints": {
+        "ssh_kex": ["sntrup761x25519-sha512", "sntrup761x25519-sha512@openssh.com"]
+      },
+      "nist_quantum_level": 3,
+      "quantum": [
+        { "from": "2022-04-08", "value": "hybrid", "basis": "observed", "source": "openssh-9.0" }
+      ],
+      "classical": [
+        { "from": "2022-04-08", "value": "strong", "basis": "observed", "source": "openssh-9.0" }
+      ],
+      "replaces": ["kex/x25519", "kex/dh-2048"],
+      "notes": "SSH hybrid key exchange combining Streamlined NTRU Prime 761 and X25519 (OpenSSH 9.0+). Prefer mlkem768x25519-sha256 where available."
+    },
+    {
+      "id": "kem/hqc-128",
+      "family": "hqc",
+      "primitive": "kem",
+      "names": ["HQC-128", "hqc128", "HQC"],
+      "oids": [],
+      "codepoints": {},
+      "nist_quantum_level": 1,
+      "quantum": [
+        { "from": "2025-03-11", "value": "pending", "basis": "published", "source": "nist-pqc-round4" }
+      ],
+      "classical": [
+        { "from": "2025-03-11", "value": "strong", "basis": "published", "source": "nist-pqc-round4" }
+      ],
+      "replaces": ["kex/ecdh-p256", "kex/x25519"],
+      "notes": "Code-based backup KEM selected by NIST in March 2025; final standard pending."
+    },
+    {
+      "id": "sig/rsa-1024",
+      "family": "rsa",
+      "primitive": "signature",
+      "names": ["RSA-1024", "rsa1024"],
+      "oids": [],
+      "codepoints": {},
+      "nist_quantum_level": 0,
+      "quantum": [
+        { "from": "2000-01-01", "to": "2014-01-01", "value": "vulnerable", "basis": "published", "source": "nist-sp-800-131a" },
+        { "from": "2014-01-01", "value": "weak-now", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "classical": [
+        { "from": "2000-01-01", "to": "2014-01-01", "value": "legacy", "basis": "published", "source": "nist-sp-800-131a" },
+        { "from": "2014-01-01", "value": "weak-now", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": [],
+      "notes": "RSA keys below 2048 bits are weak today and broken by Shor's algorithm."
+    },
+    {
+      "id": "sig/rsa-2048",
+      "family": "rsa",
+      "primitive": "signature",
+      "names": ["RSA-2048", "rsa2048", "RSA", "RS256", "PS256", "SHA256-RSA", "SHA256WithRSA", "SHA256WithRSAPSS", "rsa-sha2-256", "ssh-rsa", "PKCS1WithSHA256", "PSSWithSHA256"],
+      "oids": ["1.2.840.113549.1.1.11", "1.2.840.113549.1.1.10"],
+      "codepoints": {
+        "tls_sig": [1025, 2052],
+        "ssh_hostkey": ["rsa-sha2-256", "ssh-rsa"]
+      },
+      "nist_quantum_level": 0,
+      "quantum": [
+        { "from": "2000-01-01", "value": "vulnerable", "basis": "published", "source": "nist-ir-8547" }
+      ],
+      "classical": [
+        { "from": "2000-01-01", "value": "acceptable", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": [],
+      "notes": "RSA-2048 signatures are broken by Shor's algorithm; NIST IR 8547 plans deprecation after 2030."
+    },
+    {
+      "id": "sig/rsa-3072",
+      "family": "rsa",
+      "primitive": "signature",
+      "names": ["RSA-3072", "rsa3072", "RS384", "PS384", "SHA384-RSA", "SHA384WithRSA", "SHA384WithRSAPSS", "PKCS1WithSHA384", "PSSWithSHA384"],
+      "oids": ["1.2.840.113549.1.1.12"],
+      "codepoints": {
+        "tls_sig": [1281, 2053]
+      },
+      "nist_quantum_level": 0,
+      "quantum": [
+        { "from": "2000-01-01", "value": "vulnerable", "basis": "published", "source": "nist-ir-8547" }
+      ],
+      "classical": [
+        { "from": "2000-01-01", "value": "strong", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": [],
+      "notes": "RSA-3072 signatures are broken by Shor's algorithm."
+    },
+    {
+      "id": "sig/rsa-4096",
+      "family": "rsa",
+      "primitive": "signature",
+      "names": ["RSA-4096", "rsa4096", "RS512", "PS512", "SHA512-RSA", "SHA512WithRSA", "SHA512WithRSAPSS", "rsa-sha2-512", "PKCS1WithSHA512", "PSSWithSHA512"],
+      "oids": ["1.2.840.113549.1.1.13"],
+      "codepoints": {
+        "tls_sig": [1537, 2054],
+        "ssh_hostkey": ["rsa-sha2-512"]
+      },
+      "nist_quantum_level": 0,
+      "quantum": [
+        { "from": "2000-01-01", "value": "vulnerable", "basis": "published", "source": "nist-ir-8547" }
+      ],
+      "classical": [
+        { "from": "2000-01-01", "value": "strong", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": [],
+      "notes": "RSA-4096 signatures are broken by Shor's algorithm."
+    },
+    {
+      "id": "sig/dsa",
+      "family": "dsa",
+      "primitive": "signature",
+      "names": ["DSA", "ssh-dss", "DSAWithSHA1", "DSAWithSHA256"],
+      "oids": ["1.2.840.10040.4.1", "1.2.840.10040.4.3", "2.16.840.1.101.3.4.3.2"],
+      "codepoints": {
+        "ssh_hostkey": ["ssh-dss"]
+      },
+      "nist_quantum_level": 0,
+      "quantum": [
+        { "from": "2000-01-01", "to": "2019-01-01", "value": "vulnerable", "basis": "published", "source": "nist-sp-800-131a" },
+        { "from": "2019-01-01", "value": "weak-now", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "classical": [
+        { "from": "2000-01-01", "to": "2019-01-01", "value": "legacy", "basis": "published", "source": "nist-sp-800-131a" },
+        { "from": "2019-01-01", "value": "weak-now", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": [],
+      "notes": "DSA is disallowed for new signatures today and broken by Shor's algorithm."
+    },
+    {
+      "id": "sig/ecdsa-p256",
+      "family": "ecdsa",
+      "primitive": "signature",
+      "names": ["ECDSA-P256", "ECDSA", "ES256", "ECDSAWithSHA256", "ECDSAWithP256AndSHA256", "ecdsa-with-SHA256", "ecdsa-sha2-nistp256"],
+      "oids": ["1.2.840.10045.4.3.2"],
+      "codepoints": {
+        "tls_sig": [1027],
+        "ssh_hostkey": ["ecdsa-sha2-nistp256", "sk-ecdsa-sha2-nistp256@openssh.com"]
+      },
+      "nist_quantum_level": 0,
+      "quantum": [
+        { "from": "2000-01-01", "value": "vulnerable", "basis": "published", "source": "nist-ir-8547" }
+      ],
+      "classical": [
+        { "from": "2000-01-01", "value": "strong", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": [],
+      "notes": "ECDSA on P-256 is broken by Shor's algorithm; plan migration to ML-DSA-65."
+    },
+    {
+      "id": "sig/ecdsa-p384",
+      "family": "ecdsa",
+      "primitive": "signature",
+      "names": ["ECDSA-P384", "ES384", "ECDSAWithSHA384", "ECDSAWithP384AndSHA384", "ecdsa-with-SHA384", "ecdsa-sha2-nistp384"],
+      "oids": ["1.2.840.10045.4.3.3"],
+      "codepoints": {
+        "tls_sig": [1283],
+        "ssh_hostkey": ["ecdsa-sha2-nistp384"]
+      },
+      "nist_quantum_level": 0,
+      "quantum": [
+        { "from": "2000-01-01", "value": "vulnerable", "basis": "published", "source": "nist-ir-8547" }
+      ],
+      "classical": [
+        { "from": "2000-01-01", "value": "strong", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": [],
+      "notes": "ECDSA on P-384 is broken by Shor's algorithm; plan migration to ML-DSA-65 or ML-DSA-87."
+    },
+    {
+      "id": "sig/ecdsa-p521",
+      "family": "ecdsa",
+      "primitive": "signature",
+      "names": ["ECDSA-P521", "ES512", "ECDSAWithSHA512", "ECDSAWithP521AndSHA512", "ecdsa-with-SHA512", "ecdsa-sha2-nistp521"],
+      "oids": ["1.2.840.10045.4.3.4"],
+      "codepoints": {
+        "tls_sig": [1539],
+        "ssh_hostkey": ["ecdsa-sha2-nistp521"]
+      },
+      "nist_quantum_level": 0,
+      "quantum": [
+        { "from": "2000-01-01", "value": "vulnerable", "basis": "published", "source": "nist-ir-8547" }
+      ],
+      "classical": [
+        { "from": "2000-01-01", "value": "strong", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": [],
+      "notes": "ECDSA on P-521 is broken by Shor's algorithm; plan migration to ML-DSA-87."
+    },
+    {
+      "id": "sig/ed25519",
+      "family": "eddsa",
+      "primitive": "signature",
+      "names": ["Ed25519", "ed25519", "PureEd25519", "EdDSA", "ssh-ed25519", "sk-ssh-ed25519@openssh.com"],
+      "oids": ["1.3.101.112"],
+      "codepoints": {
+        "tls_sig": [2055],
+        "ssh_hostkey": ["ssh-ed25519", "sk-ssh-ed25519@openssh.com"]
+      },
+      "nist_quantum_level": 0,
+      "quantum": [
+        { "from": "2011-01-01", "value": "vulnerable", "basis": "published", "source": "nist-ir-8547" }
+      ],
+      "classical": [
+        { "from": "2011-01-01", "value": "strong", "basis": "published", "source": "rfc-8446" }
+      ],
+      "replaces": [],
+      "notes": "Ed25519 is classically strong but broken by Shor's algorithm; plan migration to ML-DSA."
+    },
+    {
+      "id": "sig/ed448",
+      "family": "eddsa",
+      "primitive": "signature",
+      "names": ["Ed448", "ed448"],
+      "oids": ["1.3.101.113"],
+      "codepoints": {
+        "tls_sig": [2056]
+      },
+      "nist_quantum_level": 0,
+      "quantum": [
+        { "from": "2016-01-01", "value": "vulnerable", "basis": "published", "source": "nist-ir-8547" }
+      ],
+      "classical": [
+        { "from": "2016-01-01", "value": "strong", "basis": "published", "source": "rfc-8446" }
+      ],
+      "replaces": [],
+      "notes": "Ed448 is classically strong but broken by Shor's algorithm."
+    },
+    {
+      "id": "sig/ml-dsa-44",
+      "family": "ml-dsa",
+      "primitive": "signature",
+      "names": ["ML-DSA-44", "MLDSA44", "mldsa44", "Dilithium2"],
+      "oids": ["2.16.840.1.101.3.4.3.17"],
+      "codepoints": {
+        "tls_sig": [2308]
+      },
+      "nist_quantum_level": 2,
+      "quantum": [
+        { "from": "2022-07-05", "to": "2024-08-13", "value": "pending", "basis": "published", "source": "nist-pqc-round4" },
+        { "from": "2024-08-13", "value": "safe", "basis": "published", "source": "fips-204" }
+      ],
+      "classical": [
+        { "from": "2022-07-05", "value": "strong", "basis": "published", "source": "fips-204" }
+      ],
+      "replaces": ["sig/rsa-2048", "sig/ecdsa-p256", "sig/ed25519"],
+      "notes": "NIST FIPS 204 ML-DSA-44 (Category 2); TLS signature scheme 0x0904."
+    },
+    {
+      "id": "sig/ml-dsa-65",
+      "family": "ml-dsa",
+      "primitive": "signature",
+      "names": ["ML-DSA-65", "MLDSA65", "mldsa65", "Dilithium3", "ML-DSA", "MLDSA"],
+      "oids": ["2.16.840.1.101.3.4.3.18"],
+      "codepoints": {
+        "tls_sig": [2309]
+      },
+      "nist_quantum_level": 3,
+      "quantum": [
+        { "from": "2022-07-05", "to": "2024-08-13", "value": "pending", "basis": "published", "source": "nist-pqc-round4" },
+        { "from": "2024-08-13", "value": "safe", "basis": "published", "source": "fips-204" }
+      ],
+      "classical": [
+        { "from": "2022-07-05", "value": "strong", "basis": "published", "source": "fips-204" }
+      ],
+      "replaces": ["sig/rsa-2048", "sig/rsa-3072", "sig/ecdsa-p256", "sig/ecdsa-p384", "sig/ed25519"],
+      "notes": "NIST FIPS 204 ML-DSA-65 (Category 3); recommended general-purpose PQC signature. TLS signature scheme 0x0905."
+    },
+    {
+      "id": "sig/ml-dsa-87",
+      "family": "ml-dsa",
+      "primitive": "signature",
+      "names": ["ML-DSA-87", "MLDSA87", "mldsa87", "Dilithium5"],
+      "oids": ["2.16.840.1.101.3.4.3.19"],
+      "codepoints": {
+        "tls_sig": [2310]
+      },
+      "nist_quantum_level": 5,
+      "quantum": [
+        { "from": "2022-07-05", "to": "2024-08-13", "value": "pending", "basis": "published", "source": "nist-pqc-round4" },
+        { "from": "2024-08-13", "value": "safe", "basis": "published", "source": "fips-204" }
+      ],
+      "classical": [
+        { "from": "2022-07-05", "value": "strong", "basis": "published", "source": "fips-204" }
+      ],
+      "replaces": ["sig/rsa-4096", "sig/ecdsa-p384", "sig/ecdsa-p521", "sig/ed448"],
+      "notes": "NIST FIPS 204 ML-DSA-87 (Category 5); TLS signature scheme 0x0906."
+    },
+    {
+      "id": "sig/slh-dsa-sha2-128s",
+      "family": "slh-dsa",
+      "primitive": "signature",
+      "names": ["SLH-DSA-SHA2-128s", "SLH-DSA-128s", "SPHINCS+-SHA2-128s", "SLH-DSA"],
+      "oids": ["2.16.840.1.101.3.4.3.20"],
+      "codepoints": {},
+      "nist_quantum_level": 1,
+      "quantum": [
+        { "from": "2022-07-05", "to": "2024-08-13", "value": "pending", "basis": "published", "source": "nist-pqc-round4" },
+        { "from": "2024-08-13", "value": "safe", "basis": "published", "source": "fips-205" }
+      ],
+      "classical": [
+        { "from": "2022-07-05", "value": "strong", "basis": "published", "source": "fips-205" }
+      ],
+      "replaces": ["sig/rsa-2048", "sig/ecdsa-p256"],
+      "notes": "NIST FIPS 205 stateless hash-based signature SLH-DSA-SHA2-128s."
+    },
+    {
+      "id": "sig/slh-dsa-sha2-192s",
+      "family": "slh-dsa",
+      "primitive": "signature",
+      "names": ["SLH-DSA-SHA2-192s", "SLH-DSA-192s", "SPHINCS+-SHA2-192s"],
+      "oids": ["2.16.840.1.101.3.4.3.22"],
+      "codepoints": {},
+      "nist_quantum_level": 3,
+      "quantum": [
+        { "from": "2022-07-05", "to": "2024-08-13", "value": "pending", "basis": "published", "source": "nist-pqc-round4" },
+        { "from": "2024-08-13", "value": "safe", "basis": "published", "source": "fips-205" }
+      ],
+      "classical": [
+        { "from": "2022-07-05", "value": "strong", "basis": "published", "source": "fips-205" }
+      ],
+      "replaces": ["sig/rsa-3072", "sig/ecdsa-p384"],
+      "notes": "NIST FIPS 205 stateless hash-based signature SLH-DSA-SHA2-192s."
+    },
+    {
+      "id": "sig/slh-dsa-sha2-256s",
+      "family": "slh-dsa",
+      "primitive": "signature",
+      "names": ["SLH-DSA-SHA2-256s", "SLH-DSA-256s", "SPHINCS+-SHA2-256s"],
+      "oids": ["2.16.840.1.101.3.4.3.24"],
+      "codepoints": {},
+      "nist_quantum_level": 5,
+      "quantum": [
+        { "from": "2022-07-05", "to": "2024-08-13", "value": "pending", "basis": "published", "source": "nist-pqc-round4" },
+        { "from": "2024-08-13", "value": "safe", "basis": "published", "source": "fips-205" }
+      ],
+      "classical": [
+        { "from": "2022-07-05", "value": "strong", "basis": "published", "source": "fips-205" }
+      ],
+      "replaces": ["sig/rsa-4096", "sig/ecdsa-p521"],
+      "notes": "NIST FIPS 205 stateless hash-based signature SLH-DSA-SHA2-256s."
+    },
+    {
+      "id": "sig/lms",
+      "family": "hash-stateful",
+      "primitive": "signature",
+      "names": ["LMS", "HSS-LMS", "LM-OTS"],
+      "oids": ["1.2.840.113549.1.9.16.3.17"],
+      "codepoints": {},
+      "nist_quantum_level": 3,
+      "quantum": [
+        { "from": "2020-10-29", "value": "safe", "basis": "published", "source": "sp-800-208" }
+      ],
+      "classical": [
+        { "from": "2020-10-29", "value": "strong", "basis": "published", "source": "sp-800-208" }
+      ],
+      "replaces": ["sig/rsa-2048", "sig/ecdsa-p256"],
+      "notes": "NIST SP 800-208 stateful hash-based signature (LMS/HSS); intended for firmware and code signing with strict state management."
+    },
+    {
+      "id": "sig/xmss",
+      "family": "hash-stateful",
+      "primitive": "signature",
+      "names": ["XMSS", "XMSS-MT"],
+      "oids": ["1.3.6.1.5.5.7.6.34"],
+      "codepoints": {},
+      "nist_quantum_level": 3,
+      "quantum": [
+        { "from": "2020-10-29", "value": "safe", "basis": "published", "source": "sp-800-208" }
+      ],
+      "classical": [
+        { "from": "2020-10-29", "value": "strong", "basis": "published", "source": "sp-800-208" }
+      ],
+      "replaces": ["sig/rsa-2048", "sig/ecdsa-p256"],
+      "notes": "NIST SP 800-208 stateful hash-based signature (XMSS); intended for firmware and code signing with strict state management."
+    },
+    {
+      "id": "sig/fn-dsa-512",
+      "family": "fn-dsa",
+      "primitive": "signature",
+      "names": ["FN-DSA-512", "Falcon-512", "FALCON-512", "FN-DSA"],
+      "oids": [],
+      "codepoints": {},
+      "nist_quantum_level": 1,
+      "quantum": [
+        { "from": "2022-07-05", "value": "pending", "basis": "published", "source": "nist-pqc-round4" }
+      ],
+      "classical": [
+        { "from": "2022-07-05", "value": "strong", "basis": "published", "source": "nist-pqc-round4" }
+      ],
+      "replaces": ["sig/rsa-2048", "sig/ecdsa-p256"],
+      "notes": "NIST FIPS 206 (FN-DSA / Falcon) selected for standardisation; final standard pending."
+    },
+    {
+      "id": "sym/aes-128-gcm",
+      "family": "aes",
+      "primitive": "aead",
+      "names": ["AES-128-GCM", "aes128-gcm", "aes128-gcm@openssh.com", "AES_128_GCM", "TLS_AES_128_GCM_SHA256"],
+      "oids": ["2.16.840.1.101.3.4.1.6"],
+      "codepoints": {},
+      "nist_quantum_level": 1,
+      "quantum": [
+        { "from": "2007-11-01", "value": "reduced", "basis": "published", "source": "nist-ir-8547" }
+      ],
+      "classical": [
+        { "from": "2007-11-01", "value": "strong", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": [],
+      "notes": "AES-128-GCM retains practical security under Grover's algorithm, with a reduced margin; prefer AES-256-GCM for long-lived data."
+    },
+    {
+      "id": "sym/aes-256-gcm",
+      "family": "aes",
+      "primitive": "aead",
+      "names": ["AES-256-GCM", "aes256-gcm", "aes256-gcm@openssh.com", "AES_256_GCM", "TLS_AES_256_GCM_SHA384"],
+      "oids": ["2.16.840.1.101.3.4.1.46"],
+      "codepoints": {},
+      "nist_quantum_level": 5,
+      "quantum": [
+        { "from": "2007-11-01", "value": "safe", "basis": "published", "source": "nist-ir-8547" }
+      ],
+      "classical": [
+        { "from": "2007-11-01", "value": "strong", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": ["sym/aes-128-gcm", "sym/3des", "sym/rc4"],
+      "notes": "AES-256-GCM keeps a full 128-bit security margin against Grover's search."
+    },
+    {
+      "id": "sym/aes-128-cbc",
+      "family": "aes",
+      "primitive": "block-cipher",
+      "names": ["AES-128-CBC", "aes128-cbc", "AES_128_CBC", "aes128-ctr"],
+      "oids": ["2.16.840.1.101.3.4.1.2"],
+      "codepoints": {},
+      "nist_quantum_level": 1,
+      "quantum": [
+        { "from": "2001-11-26", "value": "reduced", "basis": "published", "source": "nist-ir-8547" }
+      ],
+      "classical": [
+        { "from": "2001-11-26", "value": "acceptable", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": [],
+      "notes": "AES-128-CBC has a reduced quantum margin and lacks built-in authentication; prefer AES-256-GCM."
+    },
+    {
+      "id": "sym/aes-256-cbc",
+      "family": "aes",
+      "primitive": "block-cipher",
+      "names": ["AES-256-CBC", "aes256-cbc", "AES_256_CBC", "aes256-ctr"],
+      "oids": ["2.16.840.1.101.3.4.1.42"],
+      "codepoints": {},
+      "nist_quantum_level": 5,
+      "quantum": [
+        { "from": "2001-11-26", "value": "safe", "basis": "published", "source": "nist-ir-8547" }
+      ],
+      "classical": [
+        { "from": "2001-11-26", "value": "acceptable", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": ["sym/3des", "sym/rc4"],
+      "notes": "AES-256-CBC has a 256-bit key; prefer authenticated AES-256-GCM where supported."
+    },
+    {
+      "id": "sym/chacha20-poly1305",
+      "family": "chacha20",
+      "primitive": "aead",
+      "names": ["ChaCha20-Poly1305", "CHACHA20-POLY1305", "chacha20-poly1305@openssh.com", "TLS_CHACHA20_POLY1305_SHA256"],
+      "oids": ["1.2.840.113549.1.9.16.3.18"],
+      "codepoints": {},
+      "nist_quantum_level": 5,
+      "quantum": [
+        { "from": "2015-05-01", "value": "safe", "basis": "published", "source": "rfc-8446" }
+      ],
+      "classical": [
+        { "from": "2015-05-01", "value": "strong", "basis": "published", "source": "rfc-8446" }
+      ],
+      "replaces": ["sym/3des", "sym/rc4"],
+      "notes": "256-bit AEAD stream cipher maintaining a strong security margin against quantum search."
+    },
+    {
+      "id": "sym/3des",
+      "family": "des",
+      "primitive": "block-cipher",
+      "names": ["3DES", "DESede", "TripleDES", "3des-cbc", "DES-CBC3", "DES"],
+      "oids": ["1.2.840.113549.3.7"],
+      "codepoints": {},
+      "nist_quantum_level": 0,
+      "quantum": [
+        { "from": "2000-01-01", "to": "2024-01-01", "value": "reduced", "basis": "published", "source": "nist-sp-800-131a" },
+        { "from": "2024-01-01", "value": "weak-now", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "classical": [
+        { "from": "2000-01-01", "to": "2024-01-01", "value": "deprecated", "basis": "published", "source": "nist-sp-800-131a" },
+        { "from": "2024-01-01", "value": "weak-now", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": [],
+      "notes": "3DES (and DES) have a 64-bit block size (Sweet32) and are disallowed today; replace with AES-256-GCM."
+    },
+    {
+      "id": "sym/rc4",
+      "family": "rc4",
+      "primitive": "stream-cipher",
+      "names": ["RC4", "ARC4", "ARCFOUR", "RC4-128", "RC4-SHA", "RC4-MD5"],
+      "oids": ["1.2.840.113549.3.4"],
+      "codepoints": {},
+      "nist_quantum_level": 0,
+      "quantum": [
+        { "from": "2000-01-01", "value": "weak-now", "basis": "published", "source": "rfc-8446" }
+      ],
+      "classical": [
+        { "from": "2000-01-01", "value": "weak-now", "basis": "published", "source": "rfc-8446" }
+      ],
+      "replaces": [],
+      "notes": "RC4 has severe keystream biases and is broken today; replace immediately with AES-256-GCM or ChaCha20-Poly1305."
+    },
+    {
+      "id": "hash/md5",
+      "family": "md5",
+      "primitive": "hash",
+      "names": ["MD5", "md5", "MD5WithRSA", "hmac-md5", "hmac-md5-96"],
+      "oids": ["1.2.840.113549.2.5", "1.2.840.113549.1.1.4"],
+      "codepoints": {},
+      "nist_quantum_level": 0,
+      "quantum": [
+        { "from": "2000-01-01", "value": "weak-now", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "classical": [
+        { "from": "2000-01-01", "value": "weak-now", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": [],
+      "notes": "MD5 is cryptographically broken for collisions today; replace with SHA-256, SHA-384, or SHA-512."
+    },
+    {
+      "id": "hash/sha1",
+      "family": "sha1",
+      "primitive": "hash",
+      "names": ["SHA-1", "SHA1", "sha1", "SHA1WithRSA", "ECDSAWithSHA1", "hmac-sha1", "hmac-sha1-etm@openssh.com"],
+      "oids": ["1.3.14.3.2.26", "1.2.840.113549.1.1.5", "1.2.840.10045.4.1"],
+      "codepoints": {},
+      "nist_quantum_level": 0,
+      "quantum": [
+        { "from": "2000-01-01", "to": "2017-02-23", "value": "reduced", "basis": "published", "source": "nist-sp-800-131a" },
+        { "from": "2017-02-23", "value": "weak-now", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "classical": [
+        { "from": "2000-01-01", "to": "2017-02-23", "value": "deprecated", "basis": "published", "source": "nist-sp-800-131a" },
+        { "from": "2017-02-23", "value": "weak-now", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": [],
+      "notes": "SHA-1 has practical collision attacks (SHAttered) and is disallowed for digital signatures."
+    },
+    {
+      "id": "hash/sha256",
+      "family": "sha2",
+      "primitive": "hash",
+      "names": ["SHA-256", "SHA256", "sha256", "hmac-sha2-256", "hmac-sha2-256-etm@openssh.com"],
+      "oids": ["2.16.840.1.101.3.4.2.1"],
+      "codepoints": {},
+      "nist_quantum_level": 2,
+      "quantum": [
+        { "from": "2001-08-01", "value": "reduced", "basis": "published", "source": "nist-ir-8547" }
+      ],
+      "classical": [
+        { "from": "2001-08-01", "value": "strong", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": ["hash/md5", "hash/sha1"],
+      "notes": "SHA-256 remains acceptable; prefer SHA-384 or SHA-512 for long-lived data and signatures requiring Category 3+ collision margins."
+    },
+    {
+      "id": "hash/sha384",
+      "family": "sha2",
+      "primitive": "hash",
+      "names": ["SHA-384", "SHA384", "sha384"],
+      "oids": ["2.16.840.1.101.3.4.2.2"],
+      "codepoints": {},
+      "nist_quantum_level": 4,
+      "quantum": [
+        { "from": "2001-08-01", "value": "safe", "basis": "published", "source": "nist-ir-8547" }
+      ],
+      "classical": [
+        { "from": "2001-08-01", "value": "strong", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": ["hash/md5", "hash/sha1", "hash/sha256"],
+      "notes": "SHA-384 provides strong quantum collision and preimage resistance."
+    },
+    {
+      "id": "hash/sha512",
+      "family": "sha2",
+      "primitive": "hash",
+      "names": ["SHA-512", "SHA512", "sha512", "hmac-sha2-512", "hmac-sha2-512-etm@openssh.com"],
+      "oids": ["2.16.840.1.101.3.4.2.3"],
+      "codepoints": {},
+      "nist_quantum_level": 5,
+      "quantum": [
+        { "from": "2001-08-01", "value": "safe", "basis": "published", "source": "nist-ir-8547" }
+      ],
+      "classical": [
+        { "from": "2001-08-01", "value": "strong", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": ["hash/md5", "hash/sha1", "hash/sha256"],
+      "notes": "SHA-512 provides full post-quantum collision and preimage security margins."
+    },
+    {
+      "id": "hash/sha3-256",
+      "family": "sha3",
+      "primitive": "hash",
+      "names": ["SHA3-256", "sha3-256", "SHA3_256"],
+      "oids": ["2.16.840.1.101.3.4.2.8"],
+      "codepoints": {},
+      "nist_quantum_level": 2,
+      "quantum": [
+        { "from": "2015-08-05", "value": "safe", "basis": "published", "source": "nist-ir-8547" }
+      ],
+      "classical": [
+        { "from": "2015-08-05", "value": "strong", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": ["hash/md5", "hash/sha1"],
+      "notes": "FIPS 202 SHA3-256."
+    },
+    {
+      "id": "hash/sha3-512",
+      "family": "sha3",
+      "primitive": "hash",
+      "names": ["SHA3-512", "sha3-512", "SHA3_512"],
+      "oids": ["2.16.840.1.101.3.4.2.10"],
+      "codepoints": {},
+      "nist_quantum_level": 5,
+      "quantum": [
+        { "from": "2015-08-05", "value": "safe", "basis": "published", "source": "nist-ir-8547" }
+      ],
+      "classical": [
+        { "from": "2015-08-05", "value": "strong", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": ["hash/md5", "hash/sha1", "hash/sha256"],
+      "notes": "FIPS 202 SHA3-512."
+    },
+    {
+      "id": "proto/tls-1.0",
+      "family": "tls",
+      "primitive": "protocol",
+      "names": ["TLSv1", "TLSv1.0", "TLS 1.0", "TLS_1_0", "VersionTLS10", "PROTOCOL_TLSv1", "TLSv1_0"],
+      "oids": [],
+      "codepoints": {},
+      "nist_quantum_level": 0,
+      "quantum": [
+        { "from": "2000-01-01", "to": "2021-03-01", "value": "vulnerable", "basis": "published", "source": "rfc-8996" },
+        { "from": "2021-03-01", "value": "weak-now", "basis": "published", "source": "rfc-8996" }
+      ],
+      "classical": [
+        { "from": "2000-01-01", "to": "2021-03-01", "value": "deprecated", "basis": "published", "source": "rfc-8996" },
+        { "from": "2021-03-01", "value": "weak-now", "basis": "published", "source": "rfc-8996" }
+      ],
+      "replaces": [],
+      "notes": "TLS 1.0 is deprecated by RFC 8996 and cannot negotiate post-quantum hybrid groups."
+    },
+    {
+      "id": "proto/tls-1.1",
+      "family": "tls",
+      "primitive": "protocol",
+      "names": ["TLSv1.1", "TLS 1.1", "TLS_1_1", "VersionTLS11", "PROTOCOL_TLSv1_1", "TLSv1_1"],
+      "oids": [],
+      "codepoints": {},
+      "nist_quantum_level": 0,
+      "quantum": [
+        { "from": "2006-04-01", "to": "2021-03-01", "value": "vulnerable", "basis": "published", "source": "rfc-8996" },
+        { "from": "2021-03-01", "value": "weak-now", "basis": "published", "source": "rfc-8996" }
+      ],
+      "classical": [
+        { "from": "2006-04-01", "to": "2021-03-01", "value": "deprecated", "basis": "published", "source": "rfc-8996" },
+        { "from": "2021-03-01", "value": "weak-now", "basis": "published", "source": "rfc-8996" }
+      ],
+      "replaces": [],
+      "notes": "TLS 1.1 is deprecated by RFC 8996 and cannot negotiate post-quantum hybrid groups."
+    },
+    {
+      "id": "proto/tls-1.2",
+      "family": "tls",
+      "primitive": "protocol",
+      "names": ["TLSv1.2", "TLS 1.2", "TLS_1_2", "VersionTLS12", "TLSv1_2"],
+      "oids": [],
+      "codepoints": {},
+      "nist_quantum_level": 0,
+      "quantum": [
+        { "from": "2008-08-01", "value": "vulnerable", "basis": "published", "source": "rfc-8446" }
+      ],
+      "classical": [
+        { "from": "2008-08-01", "value": "acceptable", "basis": "published", "source": "nist-sp-800-131a" }
+      ],
+      "replaces": ["proto/tls-1.0", "proto/tls-1.1"],
+      "notes": "TLS 1.2 does not support standard ML-KEM hybrid key exchange groups; upgrade to TLS 1.3 for post-quantum hybrid KEX."
+    },
+    {
+      "id": "proto/tls-1.3",
+      "family": "tls",
+      "primitive": "protocol",
+      "names": ["TLSv1.3", "TLS 1.3", "TLS_1_3", "VersionTLS13", "TLSv1_3"],
+      "oids": [],
+      "codepoints": {},
+      "nist_quantum_level": 3,
+      "quantum": [
+        { "from": "2018-08-01", "value": "hybrid", "basis": "published", "source": "ietf-tls-ecdhe-mlkem" }
+      ],
+      "classical": [
+        { "from": "2018-08-01", "value": "strong", "basis": "published", "source": "rfc-8446" }
+      ],
+      "replaces": ["proto/tls-1.0", "proto/tls-1.1", "proto/tls-1.2"],
+      "notes": "TLS 1.3 supports hybrid ML-KEM key exchange (X25519MLKEM768) when enabled on both endpoints."
+    },
+    {
+      "id": "proto/ssh-2.0",
+      "family": "ssh",
+      "primitive": "protocol",
+      "names": ["SSH-2.0", "SSHv2", "SSH 2.0"],
+      "oids": [],
+      "codepoints": {},
+      "nist_quantum_level": 3,
+      "quantum": [
+        { "from": "2006-01-01", "to": "2022-04-08", "value": "vulnerable", "basis": "published", "source": "rfc-4253" },
+        { "from": "2022-04-08", "value": "hybrid", "basis": "observed", "source": "openssh-9.0" }
+      ],
+      "classical": [
+        { "from": "2006-01-01", "value": "strong", "basis": "published", "source": "rfc-4253" }
+      ],
+      "replaces": [],
+      "notes": "SSH 2.0 quantum readiness depends on negotiated key exchange (mlkem768x25519-sha256 or sntrup761x25519-sha512) and host keys."
+    }
+  ]
+}

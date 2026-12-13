@@ -1,0 +1,3 @@
+# Labelled corpus Python dependencies
+cryptography==44.0.1
+paramiko>=3.4.0

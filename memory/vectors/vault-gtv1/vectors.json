@@ -1,0 +1,125 @@
+{
+  "spec": "vault-gtv1/v1",
+  "description": "Deterministic shared test vectors for ADR 0007 privacy modes (gtv1. envelopes, gts1./gtt1. blind indices, and Trust Sealed attestation evidence).",
+  "valid_gtv1_envelopes": [
+    {
+      "name": "valid_text_minimum_length",
+      "envelope": "gtv1.AQERERERERERERERERERERERIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIzRFVmqqqqqqqqqqqqqqqqqqqqqg",
+      "expected_version": 1,
+      "expected_record_type": 1,
+      "expected_kid_hex": "11111111111111111111111111111111",
+      "expected_r_hex": "2222222222222222222222222222222222222222222222222222222222222222",
+      "expected_check_hex": "33445566",
+      "expected_ciphertext_len": 16
+    },
+    {
+      "name": "valid_json_record",
+      "envelope": "gtv1.AQIBAgMEBQYHCAkKCwwNDg8QoKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr_erb7vEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8",
+      "expected_version": 1,
+      "expected_record_type": 2,
+      "expected_kid_hex": "0102030405060708090a0b0c0d0e0f10",
+      "expected_r_hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf",
+      "expected_check_hex": "deadbeef",
+      "expected_ciphertext_len": 32
+    }
+  ],
+  "invalid_gtv1_envelopes": [
+    {
+      "name": "plaintext_string",
+      "envelope": "customer prefers window seat",
+      "reason": "not_encrypted"
+    },
+    {
+      "name": "plaintext_json",
+      "envelope": "{\"email\":\"alice@example.com\"}",
+      "reason": "not_encrypted"
+    },
+    {
+      "name": "wrong_version_prefix",
+      "envelope": "gtv2.AQERERERERERERERERERERERIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIzRFVmqqqqqqqqqqqqqqqqqqqqqg",
+      "reason": "unsupported_version"
+    },
+    {
+      "name": "padded_base64",
+      "envelope": "gtv1.AQERERERERERERERERERERERIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIzRFVmqqqqqqqqqqqqqqqqqqqqqg==",
+      "reason": "padded_base64"
+    },
+    {
+      "name": "truncated_gcm_tag",
+      "envelope": "gtv1.AQERERERERERERERERERERERIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIzRFVmqqqqqqqqqqqqqqqqqqqq",
+      "reason": "truncated"
+    },
+    {
+      "name": "invalid_header_version",
+      "envelope": "gtv1.AgERERERERERERERERERERERIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIzRFVmqqqqqqqqqqqqqqqqqqqqqg",
+      "reason": "invalid_header_version"
+    },
+    {
+      "name": "invalid_record_type",
+      "envelope": "gtv1.AQMRERERERERERERERERERERIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIzRFVmqqqqqqqqqqqqqqqqqqqqqg",
+      "reason": "invalid_record_type"
+    },
+    {
+      "name": "non_canonical_trailing_bits",
+      "envelope": "gtv1.AQERERERERERERERERERERERIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIzRFVmqqqqqqqqqqqqqqqqqqqqqh",
+      "reason": "non_canonical_base64url"
+    },
+    {
+      "name": "whitespace_in_envelope",
+      "envelope": "gtv1.AQERERERERERERE RERERERERIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIzRFVmqqqqqqqqqqqqqqqqqqqqqg",
+      "reason": "whitespace"
+    }
+  ],
+  "valid_blind_indices": [
+    {
+      "name": "exact_gts1",
+      "token": "gts1.ABEiM0RVZneImaq7zN3u_w"
+    },
+    {
+      "name": "word_token_gtt1",
+      "token": "gtt1.3q2-7wEjRWeJq83vECAwQA"
+    }
+  ],
+  "invalid_blind_indices": [
+    {
+      "name": "wrong_prefix",
+      "token": "gtx1.ABEiM0RVZneImaq7zN3u_w"
+    },
+    {
+      "name": "padded_base64",
+      "token": "gts1.ABEiM0RVZneImaq7zN3u_w=="
+    },
+    {
+      "name": "short_15_bytes",
+      "token": "gts1.ABEiM0RVZneImaq7zN3u"
+    },
+    {
+      "name": "non_canonical_trailing_bits",
+      "token": "gts1.ABEiM0RVZneImaq7zN3u_x"
+    },
+    {
+      "name": "plaintext_leak",
+      "token": "user.preference.language"
+    }
+  ],
+  "valid_sealed_attestations": [
+    {
+      "name": "sev_snp_valid",
+      "tee_kind": "sev-snp",
+      "measurement_hex": "97b230e54d2f456c3354a9d723d470565921268c68cea514802589b68301f2dd9e78d627b67a64d5fed0c048bb071bde",
+      "report_data_hex": "991cb1bda9aa9986c298a12005c13d65355894fdc45db5d074b69cb9b3d5dc5a5fb5ffd7d6c7ce4d68e828df9d2f0b076d17a4e0e11264b588f3b882e7875fa4",
+      "hpke_pubkey_hex": "5fb5ffd7d6c7ce4d68e828df9d2f0b076d17a4e0e11264b588f3b882e7875fa4",
+      "evidence_sha256": "ff29508bb35c4239eb49ca912aa19c45c4dfb87818dc54628f37e165fa59de67",
+      "expected_binding_digest": "91994299a3ced7ffcd53f41be38d3fed03bbd44ecdcb22b61bf590f1d25a3248"
+    },
+    {
+      "name": "tdx_valid",
+      "tee_kind": "tdx",
+      "measurement_hex": "78e75d302e370dcd8af8602d468cc2bbbee6ee2d03b85f9fb10a12ae2d091d7b015f9370294131b4f1346aecb1f04eee",
+      "report_data_hex": "50aacab673c4daf346c9f95c71ae93361ee286971662e72eb8770134a4f626588dcb592caa1d38ad165b2589534c24a391e8876d689cadb98bc235a3f95b5e53",
+      "hpke_pubkey_hex": "8dcb592caa1d38ad165b2589534c24a391e8876d689cadb98bc235a3f95b5e53",
+      "evidence_sha256": "addf4c340426f11e433ef5d1e29fd071122597cb415a5d7585a700db5c99835a",
+      "expected_binding_digest": "4f93aad551b7b829381b24f0c9575244c64d019cfbbdcc8b71b49ca1adb9148b"
+    }
+  ]
+}

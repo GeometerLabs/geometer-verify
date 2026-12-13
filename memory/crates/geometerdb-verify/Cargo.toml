@@ -1,0 +1,37 @@
+# Purpose: Crate manifest for the standalone GeometerDB offline verifier (library + CLI + optional WASM).
+# Architectural layer: crates/geometerdb-verify, standalone zero-dependency offline verifier, Apache-2.0 (ADR 0001).
+# Strict isolation: zero workspace crate deps and zero storage, SQL, async-runtime, network, clock, or OS-RNG deps.
+
+[package]
+name = "geometerdb-verify"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+rust-version = "1.85"
+publish = false
+description = "Standalone offline verifier for GeometerDB signed context receipts, action receipts, snapshot manifests, and erasure attestations (CLI + WASM)."
+
+[lib]
+name = "geometerdb_verify"
+path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "geometerdb-verify"
+path = "src/bin/geometerdb-verify.rs"
+required-features = ["cli"]
+
+[features]
+default = ["cli"]
+cli = ["dep:clap"]
+wasm = ["dep:wasm-bindgen"]
+
+[dependencies]
+ed25519-dalek = { version = "=2.2.0", default-features = false, features = ["std"] }
+sha2 = { version = "=0.11.1", default-features = false }
+hex = "=0.4.3"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+thiserror = "=2.0.21"
+clap = { version = "=4.6.7", features = ["derive", "env"], optional = true }
+wasm-bindgen = { version = "=0.2.129", optional = true }

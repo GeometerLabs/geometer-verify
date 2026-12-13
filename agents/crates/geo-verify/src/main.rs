@@ -15,6 +15,16 @@
 //! profile needs, 2 (only with `--require-current`) it may no longer apply,
 //! 64 bad usage.
 
+//! `geo-verify inspect <path> [--json]` inspects either a wrapped
+//! `geometer.envelope/1` document (validating its header and payload SHA-256
+//! digest) or an unwrapped artifact from any Geometer product and prints the
+//! detected product, format, schema version, signature suite, and recommended
+//! standalone verifier binary.
+//!
+//! `geo-verify wrap <path> --product <p> --format <f> --schema-version <v>
+//! --suite <s> [--anchor <file>] [--out <path>]` wraps a JSON artifact in a
+//! `geometer.envelope/1` envelope with a computed `sha256:` payload digest.
+
 use geo_contracts::{
     Anchor, AssessmentStatusReport, AssessmentTrustPolicy, AssessmentTrustedKey, Canon, Digest, EvidencePack, Id,
     KeyEvent,
@@ -35,9 +45,20 @@ fn require_profile(name: Option<&str>, bad: fn(&str) -> !) -> Policy {
 
 fn main() {
     let mut args: Vec<String> = std::env::args().skip(1).collect();
-    if args.first().map(String::as_str) == Some("assessment") {
-        args.remove(0);
-        assessment(args);
+    match args.first().map(String::as_str) {
+        Some("assessment") => {
+            args.remove(0);
+            assessment(args);
+        }
+        Some("inspect") => {
+            args.remove(0);
+            inspect_cmd(args);
+        }
+        Some("wrap") => {
+            args.remove(0);
+            wrap_cmd(args);
+        }
+        _ => {}
     }
     let mut pack: Option<String> = None;
     let mut anchors: Vec<String> = vec![];
@@ -270,12 +291,146 @@ fn ausage(why: &str) -> ! {
     std::process::exit(64)
 }
 
+fn inspect_cmd(args: Vec<String>) -> ! {
+    let mut target: Option<String> = None;
+    let mut json = false;
+    for a in args {
+        match a.as_str() {
+            "--json" => json = true,
+            "-h" | "--help" => iusage(""),
+            s if s.starts_with('-') => iusage(&format!("unknown option {s}")),
+            s if target.is_none() => target = Some(s.to_string()),
+            _ => iusage("only one path"),
+        }
+    }
+    let Some(target) = target else { iusage("no path") };
+    let path = Path::new(&target);
+    let file = if path.is_dir() {
+        let candidates = ["pack_manifest.json", "bundle.json", "manifest.json"];
+        candidates
+            .iter()
+            .map(|name| path.join(name))
+            .find(|p| p.is_file())
+            .unwrap_or_else(|| {
+                die(&format!(
+                    "{}: directory contains none of pack_manifest.json, bundle.json, or manifest.json",
+                    path.display()
+                ))
+            })
+    } else {
+        path.to_path_buf()
+    };
+    let bytes = read(&file);
+    match geo_verify::envelope::detect_artifact_for_path(&bytes, &target) {
+        Ok(route) => {
+            if json {
+                println!("{}", serde_json::to_string_pretty(&route.to_json()).unwrap());
+            } else {
+                print!("{}", route.text());
+            }
+            std::process::exit(0);
+        }
+        Err(e) => {
+            if json {
+                println!("{}", serde_json::to_string_pretty(&e.to_json()).unwrap());
+            } else {
+                eprintln!("geo-verify inspect: {e}");
+            }
+            std::process::exit(e.exit_code());
+        }
+    }
+}
+
+fn wrap_cmd(args: Vec<String>) -> ! {
+    let mut input: Option<String> = None;
+    let mut product: Option<String> = None;
+    let mut format: Option<String> = None;
+    let mut schema_version: Option<String> = None;
+    let mut suite: Option<String> = None;
+    let mut anchor_path: Option<String> = None;
+    let mut out_path: Option<String> = None;
+    let mut it = args.into_iter();
+    let need = |it: &mut std::vec::IntoIter<String>, what: &str| {
+        it.next().unwrap_or_else(|| wusage(&format!("{what} needs a value")))
+    };
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "--product" => product = Some(need(&mut it, "--product")),
+            "--format" => format = Some(need(&mut it, "--format")),
+            "--schema-version" => schema_version = Some(need(&mut it, "--schema-version")),
+            "--suite" => suite = Some(need(&mut it, "--suite")),
+            "--anchor" => anchor_path = Some(need(&mut it, "--anchor")),
+            "--out" => out_path = Some(need(&mut it, "--out")),
+            "-h" | "--help" => wusage(""),
+            s if s.starts_with('-') => wusage(&format!("unknown option {s}")),
+            s if input.is_none() => input = Some(s.to_string()),
+            _ => wusage("only one input path"),
+        }
+    }
+    let Some(input) = input else { wusage("no input path") };
+    let Some(product_raw) = product else { wusage("--product is required") };
+    let Some(format) = format else { wusage("--format is required") };
+    let Some(schema_version) = schema_version else { wusage("--schema-version is required") };
+    let Some(suite_raw) = suite else { wusage("--suite is required") };
+
+    let product = geo_verify::envelope::Product::parse(&product_raw).unwrap_or_else(|| {
+        wusage(&format!(
+            "unknown --product {product_raw}: use agents, commerce, markets, memory, geometerdb, quantum, or trust"
+        ))
+    });
+    let suite = geo_verify::envelope::SignatureSuite::parse(&suite_raw).unwrap_or_else(|| {
+        wusage(&format!("unknown --suite {suite_raw}: use ed25519, ml-dsa-65, or ed25519+ml-dsa-65"))
+    });
+
+    let payload_bytes = read(Path::new(&input));
+    let payload: serde_json::Value =
+        serde_json::from_slice(&payload_bytes).unwrap_or_else(|e| die(&format!("{input}: not valid JSON: {e}")));
+
+    let anchor = anchor_path.map(|p| {
+        let bytes = read(Path::new(&p));
+        serde_json::from_slice::<serde_json::Value>(&bytes).unwrap_or_else(|e| die(&format!("{p}: not valid JSON: {e}")))
+    });
+
+    let env = geo_verify::envelope::wrap_envelope(product, format, schema_version, suite, anchor, payload)
+        .unwrap_or_else(|e| die(&e.to_string()));
+    let encoded = format!("{}\n", serde_json::to_string_pretty(&env.to_json()).unwrap());
+    if let Some(out) = out_path {
+        std::fs::write(&out, encoded).unwrap_or_else(|e| die(&format!("{out}: {e}")));
+    } else {
+        print!("{encoded}");
+    }
+    std::process::exit(0);
+}
+
+fn iusage(why: &str) -> ! {
+    if !why.is_empty() {
+        eprintln!("geo-verify inspect: {why}");
+    }
+    eprintln!("usage: geo-verify inspect <path> [--json]");
+    eprintln!("Detects product, format, schema version, signature suite, and verifier routing for any");
+    eprintln!("Geometer artifact or geometer.envelope/1 wrapper (verifying payload digest when wrapped).");
+    std::process::exit(64)
+}
+
+fn wusage(why: &str) -> ! {
+    if !why.is_empty() {
+        eprintln!("geo-verify wrap: {why}");
+    }
+    eprintln!(
+        "usage: geo-verify wrap <path> --product <p> --format <f> --schema-version <v> --suite <s> [--anchor <file>] [--out <path>]"
+    );
+    eprintln!("Wraps a JSON artifact into a geometer.envelope/1 envelope with a computed sha256: payload digest.");
+    std::process::exit(64)
+}
+
 fn usage(why: &str) -> ! {
     if !why.is_empty() {
         eprintln!("geo-verify: {why}");
     }
     eprintln!("usage: geo-verify PACK.json [--anchor ANCHOR.json]... [--require-profile classical|pq|hybrid] [--json]");
     eprintln!("       geo-verify assessment BUNDLE [options]   (see geo-verify assessment --help)");
+    eprintln!("       geo-verify inspect <path> [--json]");
+    eprintln!("       geo-verify wrap <path> --product <p> --format <f> --schema-version <v> --suite <s> [--out <path>]");
     eprintln!("Checks an exported evidence pack against anchors you kept elsewhere. It needs nothing else:");
     eprintln!("no Geometer home, database or network. Without an anchor the history is reported unverifiable.");
     eprintln!("--require-profile trusts only checkpoints and anchors signed with every suite that profile needs");

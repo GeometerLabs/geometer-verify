@@ -35,6 +35,7 @@
 //! code, not a second implementation.
 
 pub mod assessment;
+pub mod envelope;
 
 use ed25519_dalek::{Signature, Verifier, VerifyingKey};
 use geo_contracts::{

@@ -1,0 +1,16 @@
+Geometer Memory: open offline verifier, SDK contracts & poison benchmark (memory/)
+Copyright 2026 Naval Tharun
+
+This folder is licensed under the Apache License, Version 2.0: see the LICENSE
+file in this directory (and at the root of the geometer-verify repository).
+
+Included components:
+  - crates/memory-verify/: Standalone offline verifier (Rust CLI + optional WASM)
+  - vectors/: Deterministic `geometer-memory-attest/1` shared test vectors
+  - sdk/: Public TypeScript and Python wire-contract types
+  - bench/poison-suite/: Stdlib-only Python 3 benchmark suite & synthetic corpus
+
+Third-party software:
+  `crates/memory-verify` uses strictly permissive Rust crates (MIT / Apache-2.0 /
+  BSD-3-Clause) with zero storage, SQL, network, async-runtime, or system-clock
+  dependencies. `bench/poison-suite` uses only the Python 3 standard library.

@@ -1,0 +1,9 @@
+Geometer Commerce: the open offline verifier and feed linter (commerce/)
+Copyright 2026 Naval Tharun
+
+This folder is licensed under the Apache License, Version 2.0: see the LICENSE
+file in this directory (and at the root of the geometer-verify repository).
+
+Third-party software:
+  None. The commerce/ Go module, commerce-verify CLI, and commerce-lint CLI
+  depend strictly on the Go standard library with zero external modules.
